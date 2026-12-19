@@ -1,9 +1,9 @@
 // Demo Mode seed: the agency's systems placed on a stylised Singapore.
-// Go-live years and eCustoms module names/usage are placeholders to confirm.
-import type { DataInput, DataOutput, LandscapeData, ModuleFlow, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
+// Years originated are placeholders to confirm. No data integrations or flows are recorded yet.
+import type { LandscapeData, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
 import { DEFAULT_PLOTS } from './layout';
 
-export const SEED_VERSION = 7;
+export const SEED_VERSION = 8;
 const STAMP = '2026-10-25T09:00:00.000Z';
 const audit = { createdAt: STAMP, updatedAt: STAMP, archived: false };
 
@@ -59,15 +59,18 @@ const sysSeeds: SysSeed[] = [
   { n: 9, zone: 3, acronym: 'C2iS', name: 'C2iS', category: 'Enforcement', status: 'Live', criticality: 'High', year: 2013, purpose: 'Enforcement system.' },
 ];
 
-const divisionIds = [Z(1), Z(2), Z(3), Z(4), Z(5)];
+export const ECUSTOMS_ID = S(10);
+export const POLARIS_ID = S(6);
 
-/** eCustoms: one system, one campus building, 13 modules with their own users (placeholder names and usage). */
-export const ECUSTOMS_MODULES = (): SystemModule[] =>
-  Array.from({ length: 13 }, (_, i) => {
-    const users = new Set([divisionIds[i % 5], divisionIds[(i + 2) % 5]]);
-    if (i % 3 === 0) users.add(divisionIds[(i + 1) % 5]);
-    return { id: uid('e1', i + 1), name: `Module ${String(i + 1).padStart(2, '0')}`, usingZoneIds: [...users] };
-  });
+/** eCustoms' 12 modules, in alphabetical order. Which divisions use each one is not recorded yet. */
+export const ECUSTOMS_MODULE_NAMES = ['RGI', 'RMS', 'SPU', 'TCMS', 'eDW', 'TNI', 'IGH/IGB', 'CAR', 'ICS', 'CLR', 'PCL', 'Common Services'].sort((a, b) =>
+  a.localeCompare(b, 'en', { sensitivity: 'base' }),
+);
+export const ECUSTOMS_MODULES = (): SystemModule[] => ECUSTOMS_MODULE_NAMES.map((name, i) => ({ id: uid('e1', i + 1), name, usingZoneIds: [] }));
+
+/** POLARIS modules, used by Finance. */
+export const POLARIS_MODULES = (): SystemModule[] =>
+  ['Debt Management', 'Fees & Maintenance'].map((name, i) => ({ id: uid('e2', i + 1), name, usingZoneIds: [Z(4)] }));
 
 const systems: System[] = [
   ...sysSeeds.map((s) => ({
@@ -85,6 +88,7 @@ const systems: System[] = [
     // Built systems record the year they originated; systems in development keep a target go-live year.
     ...(s.progress === undefined ? { yearOriginated: s.year } : { yearIntroduced: s.year }),
     buildProgress: s.progress,
+    modules: s.n === 6 ? POLARIS_MODULES() : undefined,
     docs: [],
     ...audit,
   })),
@@ -92,10 +96,10 @@ const systems: System[] = [
     id: S(10),
     name: 'eCustoms',
     acronym: 'eCustoms',
-    description: `Shared across divisions through 13 modules. Module names and which divisions use each are placeholders. ${YEAR_NOTE}`,
+    description: `Shared across divisions through 12 modules. Which divisions use each module is still to be recorded. ${YEAR_NOTE}`,
     zoneId: SHARED_HUB_ZONE_ID,
     owningZoneId: null,
-    usingZoneIds: [...new Set(ECUSTOMS_MODULES().flatMap((m) => m.usingZoneIds))],
+    usingZoneIds: [],
     businessPurpose: 'Customs platform whose modules serve several divisions.',
     category: 'Core Processing',
     status: 'Live',
@@ -106,58 +110,6 @@ const systems: System[] = [
     ...audit,
   },
 ];
-
-/**
- * Example input / output data so the tally and the delivery vans can be seen. Each flow is
- * listed on both systems except C2iS's input from TradeNet 4.1, which shows a broken link.
- * Replace with the real flows.
- */
-type FlowSeed = { n: number; from: number; to: number; data: string; listedBySender: boolean };
-const FLOW_SEEDS: FlowSeed[] = [
-  { n: 1, from: 1, to: 2, data: 'Trader applications (example)', listedBySender: true },
-  { n: 2, from: 2, to: 5, data: 'Permit fees (example)', listedBySender: true },
-  { n: 3, from: 8, to: 5, data: 'GST payments (example)', listedBySender: true },
-  { n: 4, from: 2, to: 9, data: 'Declarations for investigation (example)', listedBySender: false },
-];
-
-export function seedDataFlows(): { inputs: Record<string, DataInput[]>; outputs: Record<string, DataOutput[]> } {
-  const inputs: Record<string, DataInput[]> = {};
-  const outputs: Record<string, DataOutput[]> = {};
-  for (const f of FLOW_SEEDS) {
-    (inputs[S(f.to)] ??= []).push({ id: uid('f1', f.n), data: f.data, fromSystemId: S(f.from) });
-    if (f.listedBySender) (outputs[S(f.from)] ??= []).push({ id: uid('f2', f.n), data: f.data, toSystemId: S(f.to) });
-  }
-  return { inputs, outputs };
-}
-
-/**
- * Example data inside eCustoms: two flows between its modules, and Module 05 sending
- * duty collections to ORION (listed on both sides, naming the modules). Replace with real flows.
- */
-export const ECUSTOMS_ID = S(10);
-export function seedModuleFlows(): { moduleFlows: ModuleFlow[]; ecOutput: DataOutput; orionInput: DataInput } {
-  const m = (n: number) => uid('e1', n);
-  return {
-    moduleFlows: [
-      { id: uid('f3', 1), data: 'Case records (example)', fromModuleId: m(1), toModuleId: m(2) },
-      { id: uid('f3', 2), data: 'Payment status (example)', fromModuleId: m(3), toModuleId: m(1) },
-    ],
-    ecOutput: { id: uid('f2', 5), data: 'Duty collections (example)', toSystemId: S(5), moduleId: m(5) },
-    orionInput: { id: uid('f1', 5), data: 'Duty collections (example)', fromSystemId: ECUSTOMS_ID, fromModuleId: m(5) },
-  };
-}
-
-const FLOWS = seedDataFlows();
-const MODULE_FLOWS = seedModuleFlows();
-for (const s of systems) {
-  if (FLOWS.inputs[s.id]) s.inputs = FLOWS.inputs[s.id];
-  if (FLOWS.outputs[s.id]) s.outputs = FLOWS.outputs[s.id];
-  if (s.id === ECUSTOMS_ID) {
-    s.moduleFlows = MODULE_FLOWS.moduleFlows;
-    s.outputs = [MODULE_FLOWS.ecOutput];
-  }
-  if (s.id === S(5)) s.inputs = [...(s.inputs ?? []), MODULE_FLOWS.orionInput];
-}
 
 const ship = (n: number, name: string, portId: string, hullColor: string, bays: number, rows: number, tiers: number, unloadCount: number, loadCount: number, seaTime: number): ShipConfig => ({
   id: uid('20', n), name, portId, hullColor, bays, rows, tiers, unloadCount, loadCount, seaTime,

@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { Integration, LandscapeData, PlatformSettings, SimulationSettings, System, Zone } from '@/types/domain';
-import { createSeed, ECUSTOMS_ID, SEED_VERSION, seedDataFlows, seedModuleFlows } from '@/data/seed';
+import { createSeed, ECUSTOMS_ID, ECUSTOMS_MODULES, POLARIS_ID, POLARIS_MODULES, SEED_VERSION } from '@/data/seed';
 import { upgradeLandscape } from '@/data/upgrade';
 import { DEMO_STORAGE_KEY } from '@/lib/datasource';
 
@@ -113,34 +113,19 @@ export const useLandscape = create<LandscapeStore>()(
               : s,
           );
         }
-        // v6: built systems record the year they originated (was the go-live year), and the
-        // example input / output flows are added when no flows have been entered yet.
-        if (version < 6 && state.systems) {
-          const flows = seedDataFlows();
-          const none = state.systems.every((s) => !s.inputs?.length && !s.outputs?.length);
+        // v8: the starting data for development. eCustoms gets its 12 named modules and POLARIS
+        // its two, and every data integration and flow is cleared, to be added along the way.
+        if (version < 8 && state.systems) {
+          state.integrations = [];
+          state.journeys = [];
           state.systems = state.systems.map((s) => ({
             ...s,
-            ...(none ? { inputs: flows.inputs[s.id] ?? s.inputs, outputs: flows.outputs[s.id] ?? s.outputs } : {}),
+            inputs: [],
+            outputs: [],
+            moduleFlows: [],
+            ...(s.id === ECUSTOMS_ID ? { modules: ECUSTOMS_MODULES(), usingZoneIds: [], description: createSeed().systems.find((x) => x.id === ECUSTOMS_ID)!.description } : {}),
+            ...(s.id === POLARIS_ID ? { modules: POLARIS_MODULES() } : {}),
           }));
-        }
-        // v7: modules carry data. The untouched eCustoms record gets the example flows between its
-        // modules, and Module 05's example output to ORION when neither side lists that pair yet.
-        if (version < 7 && state.systems) {
-          const ex = seedModuleFlows();
-          const ec = state.systems.find((s) => s.id === ECUSTOMS_ID);
-          const orion = state.systems.find((s) => s.id === ex.ecOutput.toSystemId);
-          const ids = new Set((ec?.modules ?? []).map((m) => m.id));
-          const hasModules = ex.moduleFlows.every((f) => ids.has(f.fromModuleId) && ids.has(f.toModuleId)) && ids.has(ex.ecOutput.moduleId!);
-          if (ec && orion && hasModules && !ec.moduleFlows?.length) {
-            const pairListed = (ec.outputs ?? []).some((o) => o.toSystemId === orion.id) || (orion.inputs ?? []).some((i) => i.fromSystemId === ec.id);
-            state.systems = state.systems.map((s) =>
-              s.id === ec.id
-                ? { ...s, moduleFlows: ex.moduleFlows, outputs: pairListed ? s.outputs : [...(s.outputs ?? []), ex.ecOutput] }
-                : s.id === orion.id && !pairListed
-                  ? { ...s, inputs: [...(s.inputs ?? []), ex.orionInput] }
-                  : s,
-            );
-          }
         }
         return upgradeLandscape(state) as LandscapeStore;
       },

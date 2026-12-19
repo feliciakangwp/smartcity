@@ -47,7 +47,7 @@ The build stores only a salted PBKDF2 hash of the password, never the password i
 
 ### Demo Mode vs shared data
 
-With no Supabase credentials the app runs in **Demo Mode**. It uses the built-in seed data (6 zones, 10 systems, 6 ships, 4 berths) and saves every change to **this browser's localStorage only**. Integrations and journeys start empty: the earlier placeholder ones referred to systems that were removed, and links between the real systems have not been recorded yet. A badge in the header says so. Demo Mode is for trying things out; it is not a multi-user backend.
+With no Supabase credentials the app runs in **Demo Mode**. It uses the built-in starting data (6 zones, 10 systems, 6 ships, 4 berths) and saves every change to **this browser's localStorage only**. Integrations, data flows and journeys start empty until the real links are recorded. A badge in the header says so. Demo Mode is for trying things out; it is not a multi-user backend.
 
 To prepare for the shared database, copy `.env.example` to `.env` and set the project URL and **anon** key:
 
@@ -80,7 +80,7 @@ The migration and seed were checked against PostgreSQL 16:
 
 ## Port Nexus Overview and the theme
 
-The app opens on the **Port Nexus Overview**: totals (including **broken data links**, which links to the Systems page) and the ICT dashboard charts. **Port World** is the second page. Content pages use about 80% of the screen width on large screens.
+The app opens on the **Port Nexus Overview**: totals (including **broken data links**, which links to the Systems page) and the ICT dashboard charts. **Port World** is opened from its button at the right of the header, beside Sign out. Content pages use about 80% of the screen width on large screens.
 
 The **Dark mode / Light mode** button at the right of the header switches the whole app. The choice is remembered in this browser; until one is made, the system setting is used.
 
@@ -121,7 +121,7 @@ The **Systems** page lists every system in two groups, **Fully developed** and *
 - In the Port World a system with modules is a campus with one pod per module. For each pair of modules that pass data, a small trolley in the system's colour carries documents round the campus from one pod to the other and back.
 - The tally check stays per pair of systems, and one van still covers all data between two systems, whichever modules send it.
 
-The demo seeds **example** flows (marked "(example)") so the vans and trolleys can be seen: eCustoms Module 01 → Module 02 and Module 03 → Module 01 inside eCustoms, eCustoms Module 05 → ORION, and four flows between other systems; one of them, TradeNet 4.1 → C2iS, is deliberately listed only by C2iS to show a broken link. Replace them with the real flows.
+**Starting data.** The seed is the starting point for development: 10 systems, eCustoms with its 12 modules (CAR, CLR, Common Services, eDW, ICS, IGH/IGB, PCL, RGI, RMS, SPU, TCMS, TNI) and POLARIS with Debt Management and Fees & Maintenance. No integrations, input / output data or module flows are recorded yet; they are added as they are confirmed. Which divisions use each eCustoms module is also still to be recorded. Browsers holding older demo data are moved to this starting data on their next visit (data flows cleared, module lists replaced); other edits are kept.
 
 ## Cross-division shared systems
 

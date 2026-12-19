@@ -7,9 +7,10 @@ import { useLandscape } from '@/store/landscape';
 import { dataMode, supabaseConfigured } from '@/lib/datasource';
 import { cx } from '@/components/ui';
 
+const WORLD = { to: '/world', label: 'Port World', icon: Ship };
+
 const NAV = [
   { to: '/', label: 'Port Nexus Overview', icon: LayoutDashboard, end: true },
-  { to: '/world', label: 'Port World', icon: Ship },
   { to: '/systems', label: 'Systems', icon: Database },
   { to: '/journeys', label: 'Journeys', icon: Route },
   { to: '/admin', label: 'Studio', icon: Settings2 },
@@ -49,6 +50,19 @@ export function AppShell() {
         </nav>
         <DataModeBadge />
         <ThemeToggle />
+        {/* Port World sits on the right, beside Sign out */}
+        <NavLink
+          to={WORLD.to}
+          className={({ isActive }) =>
+            cx(
+              'flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-semibold transition-colors',
+              isActive ? 'border-nexus-400/60 bg-white/10 text-white shadow-[inset_0_-2px_0_#22c3e6]' : 'border-white/15 text-harbor-300 hover:bg-white/10 hover:text-white',
+            )
+          }
+        >
+          <WORLD.icon className="h-4 w-4" aria-hidden />
+          <span className="hidden md:inline">{WORLD.label}</span>
+        </NavLink>
         {accessRequired && (
           <button
             type="button"
