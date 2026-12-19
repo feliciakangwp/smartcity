@@ -245,7 +245,7 @@ function ModuleCampus({ system, f, m, accent }: { system: SystemPlacement['syste
             <B s={[f * 0.12, ph, f * 0.12]} p={[0, ph / 2, 0]} m={m.wall()} />
             <B s={[f * 0.125, 0.3, f * 0.125]} p={[0, ph, 0]} m={active ? mat(accent, { emissive: accent, emissiveIntensity: 1 }) : m.accent} />
             <B s={[f * 0.2, 0.15, 0.5]} p={[-f * 0.13, 0.6, 0]} m={m.steel} />
-            <Label position={[0, ph + 2, 0]} text={`M${String(i + 1).padStart(2, '0')}`} border={accent} height={active ? 0.028 : 0.02} maxDistance={active ? Infinity : 160} />
+            <Label position={[0, ph + 2, 0]} text={mod.name.length > 18 ? `${mod.name.slice(0, 17)}…` : mod.name} border={accent} height={active ? 0.028 : 0.02} maxDistance={active ? Infinity : 160} />
           </group>
         );
       })}
