@@ -12,7 +12,7 @@ import { Button, Chip, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
 import { Modal } from '@/components/ui/Modal';
 import { toast } from '@/components/ui/Toast';
 import { SystemForm, blankSystem } from '@/components/forms/SystemForm';
-import { BuildSummary, DataFlowList } from '@/components/systems/SystemFacts';
+import { BuildSummary, DataFlowList, ModuleList } from '@/components/systems/SystemFacts';
 
 export default function SystemsPage() {
   const zonesAll = useLandscape((s) => s.zones);
@@ -99,6 +99,11 @@ export default function SystemsPage() {
                       <span className="min-w-[4.5rem] shrink-0 font-mono text-xs font-semibold text-heading-soft">{s.acronym}</span>
                       <span>
                         <span className="font-semibold">{s.name}</span>
+                        {(s.modules?.length ?? 0) > 0 && (
+                          <span className="ml-1.5 text-xs text-ink-500">
+                            {s.modules!.length} module{s.modules!.length === 1 ? '' : 's'}
+                          </span>
+                        )}
                         <span className="block max-w-[260px] truncate text-xs text-ink-500">{s.businessPurpose}</span>
                       </span>
                     </div>
@@ -329,6 +334,7 @@ function SystemDetail({
         <h3 className="mb-2 text-sm font-semibold">Age and lifecycle</h3>
         <BuildSummary system={system} />
       </section>
+      <ModuleList system={system} />
       <DataFlowList system={system} systems={systems} onSelect={onSelect} />
       <div className="flex justify-end gap-2 border-t border-ink-200 pt-4">
         <Button variant="ghost" icon={MapPin} onClick={onShow}>

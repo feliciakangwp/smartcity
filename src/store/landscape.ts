@@ -3,7 +3,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { Integration, LandscapeData, PlatformSettings, SimulationSettings, System, Zone } from '@/types/domain';
-import { createSeed, SEED_VERSION, seedDataFlows } from '@/data/seed';
+import { createSeed, ECUSTOMS_ID, SEED_VERSION, seedDataFlows, seedModuleFlows } from '@/data/seed';
 import { upgradeLandscape } from '@/data/upgrade';
 import { DEMO_STORAGE_KEY } from '@/lib/datasource';
 
@@ -122,6 +122,25 @@ export const useLandscape = create<LandscapeStore>()(
             ...s,
             ...(none ? { inputs: flows.inputs[s.id] ?? s.inputs, outputs: flows.outputs[s.id] ?? s.outputs } : {}),
           }));
+        }
+        // v7: modules carry data. The untouched eCustoms record gets the example flows between its
+        // modules, and Module 05's example output to ORION when neither side lists that pair yet.
+        if (version < 7 && state.systems) {
+          const ex = seedModuleFlows();
+          const ec = state.systems.find((s) => s.id === ECUSTOMS_ID);
+          const orion = state.systems.find((s) => s.id === ex.ecOutput.toSystemId);
+          const ids = new Set((ec?.modules ?? []).map((m) => m.id));
+          const hasModules = ex.moduleFlows.every((f) => ids.has(f.fromModuleId) && ids.has(f.toModuleId)) && ids.has(ex.ecOutput.moduleId!);
+          if (ec && orion && hasModules && !ec.moduleFlows?.length) {
+            const pairListed = (ec.outputs ?? []).some((o) => o.toSystemId === orion.id) || (orion.inputs ?? []).some((i) => i.fromSystemId === ec.id);
+            state.systems = state.systems.map((s) =>
+              s.id === ec.id
+                ? { ...s, moduleFlows: ex.moduleFlows, outputs: pairListed ? s.outputs : [...(s.outputs ?? []), ex.ecOutput] }
+                : s.id === orion.id && !pairListed
+                  ? { ...s, inputs: [...(s.inputs ?? []), ex.orionInput] }
+                  : s,
+            );
+          }
         }
         return upgradeLandscape(state) as LandscapeStore;
       },

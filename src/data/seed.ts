@@ -1,9 +1,9 @@
 // Demo Mode seed: the agency's systems placed on a stylised Singapore.
 // Go-live years and eCustoms module names/usage are placeholders to confirm.
-import type { DataInput, DataOutput, LandscapeData, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
+import type { DataInput, DataOutput, LandscapeData, ModuleFlow, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
 import { DEFAULT_PLOTS } from './layout';
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 7;
 const STAMP = '2026-10-25T09:00:00.000Z';
 const audit = { createdAt: STAMP, updatedAt: STAMP, archived: false };
 
@@ -130,10 +130,33 @@ export function seedDataFlows(): { inputs: Record<string, DataInput[]>; outputs:
   return { inputs, outputs };
 }
 
+/**
+ * Example data inside eCustoms: two flows between its modules, and Module 05 sending
+ * duty collections to ORION (listed on both sides, naming the modules). Replace with real flows.
+ */
+export const ECUSTOMS_ID = S(10);
+export function seedModuleFlows(): { moduleFlows: ModuleFlow[]; ecOutput: DataOutput; orionInput: DataInput } {
+  const m = (n: number) => uid('e1', n);
+  return {
+    moduleFlows: [
+      { id: uid('f3', 1), data: 'Case records (example)', fromModuleId: m(1), toModuleId: m(2) },
+      { id: uid('f3', 2), data: 'Payment status (example)', fromModuleId: m(3), toModuleId: m(1) },
+    ],
+    ecOutput: { id: uid('f2', 5), data: 'Duty collections (example)', toSystemId: S(5), moduleId: m(5) },
+    orionInput: { id: uid('f1', 5), data: 'Duty collections (example)', fromSystemId: ECUSTOMS_ID, fromModuleId: m(5) },
+  };
+}
+
 const FLOWS = seedDataFlows();
+const MODULE_FLOWS = seedModuleFlows();
 for (const s of systems) {
   if (FLOWS.inputs[s.id]) s.inputs = FLOWS.inputs[s.id];
   if (FLOWS.outputs[s.id]) s.outputs = FLOWS.outputs[s.id];
+  if (s.id === ECUSTOMS_ID) {
+    s.moduleFlows = MODULE_FLOWS.moduleFlows;
+    s.outputs = [MODULE_FLOWS.ecOutput];
+  }
+  if (s.id === S(5)) s.inputs = [...(s.inputs ?? []), MODULE_FLOWS.orionInput];
 }
 
 const ship = (n: number, name: string, portId: string, hullColor: string, bays: number, rows: number, tiers: number, unloadCount: number, loadCount: number, seaTime: number): ShipConfig => ({

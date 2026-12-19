@@ -1,7 +1,7 @@
 // Input / output data tally. If system A lists input data from system B, then B must
 // list output data to A (and the other way round). A pair where only one side lists the
 // flow is a broken link.
-import type { System } from '@/types/domain';
+import type { DataInput, DataOutput, System } from '@/types/domain';
 
 export type FlowStatus = 'ok' | 'missing-output' | 'missing-input';
 
@@ -15,6 +15,9 @@ export interface DataFlowPair {
   inputs: string[];
   /** Data items as the sender lists them (its outputs). */
   outputs: string[];
+  /** The rows behind `inputs` and `outputs`, with any modules named on them. */
+  inputRows: DataInput[];
+  outputRows: DataOutput[];
 }
 
 const key = (from: string, to: string) => `${from}>${to}`;
@@ -25,12 +28,22 @@ export function dataFlowPairs(systems: System[]): DataFlowPair[] {
   const pairs = new Map<string, DataFlowPair>();
   const get = (fromId: string, toId: string) => {
     const k = key(fromId, toId);
-    if (!pairs.has(k)) pairs.set(k, { fromId, toId, status: 'ok', inputs: [], outputs: [] });
+    if (!pairs.has(k)) pairs.set(k, { fromId, toId, status: 'ok', inputs: [], outputs: [], inputRows: [], outputRows: [] });
     return pairs.get(k)!;
   };
   for (const s of systems) {
-    for (const i of s.inputs ?? []) if (ids.has(i.fromSystemId) && i.fromSystemId !== s.id) get(i.fromSystemId, s.id).inputs.push(i.data);
-    for (const o of s.outputs ?? []) if (ids.has(o.toSystemId) && o.toSystemId !== s.id) get(s.id, o.toSystemId).outputs.push(o.data);
+    for (const i of s.inputs ?? [])
+      if (ids.has(i.fromSystemId) && i.fromSystemId !== s.id) {
+        const p = get(i.fromSystemId, s.id);
+        p.inputs.push(i.data);
+        p.inputRows.push(i);
+      }
+    for (const o of s.outputs ?? [])
+      if (ids.has(o.toSystemId) && o.toSystemId !== s.id) {
+        const p = get(s.id, o.toSystemId);
+        p.outputs.push(o.data);
+        p.outputRows.push(o);
+      }
   }
   for (const p of pairs.values()) p.status = !p.outputs.length ? 'missing-output' : !p.inputs.length ? 'missing-input' : 'ok';
   return [...pairs.values()];
@@ -51,4 +64,27 @@ export function brokenReason(p: DataFlowPair, name: (id: string) => string) {
   return p.status === 'missing-output'
     ? `${name(p.toId)} lists input from ${name(p.fromId)}, but ${name(p.fromId)} does not list output to ${name(p.toId)}.`
     : `${name(p.fromId)} lists output to ${name(p.toId)}, but ${name(p.toId)} does not list input from ${name(p.fromId)}.`;
+}
+
+/** Name of a module, or undefined when the system has no such module (any more). */
+export const moduleName = (system: Pick<System, 'modules'> | undefined, moduleId?: string) =>
+  moduleId ? system?.modules?.find((m) => m.id === moduleId)?.name : undefined;
+
+export interface ModuleFlowPair {
+  fromModuleId: string;
+  toModuleId: string;
+  data: string[];
+}
+
+/** Data passed between a system's own modules, one entry per from → to module pair. */
+export function moduleFlowPairs(s: Pick<System, 'modules' | 'moduleFlows'>): ModuleFlowPair[] {
+  const ids = new Set((s.modules ?? []).map((m) => m.id));
+  const pairs = new Map<string, ModuleFlowPair>();
+  for (const f of s.moduleFlows ?? []) {
+    if (!ids.has(f.fromModuleId) || !ids.has(f.toModuleId) || f.fromModuleId === f.toModuleId) continue;
+    const k = `${f.fromModuleId}>${f.toModuleId}`;
+    if (!pairs.has(k)) pairs.set(k, { fromModuleId: f.fromModuleId, toModuleId: f.toModuleId, data: [] });
+    pairs.get(k)!.data.push(f.data);
+  }
+  return [...pairs.values()];
 }

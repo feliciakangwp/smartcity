@@ -9,6 +9,7 @@ import { DATA_TYPE_COLORS, type Integration } from '@/types/domain';
 import { SHIP_STATES } from '@/sim/maritime';
 import { currentSim } from '@/world/maritime/SimContext';
 import { BuildSummary, DataFlowList } from '@/components/systems/SystemFacts';
+import { moduleFlowPairs, moduleName } from '@/lib/dataFlows';
 import { Button, Chip, StatusChip, ZoneSwatch, cx } from '@/components/ui';
 
 export function InfoPanel() {
@@ -202,12 +203,28 @@ function SystemDetails({ id }: { id: string }) {
                     className={cx('flex w-full flex-col gap-1 rounded-md border px-2 py-1.5 text-left text-sm', on ? 'border-nexus-400 bg-nexus-100' : 'border-transparent hover:bg-harbor-50')}
                   >
                     <span className="font-medium">{m.name}</span>
+                    {m.description && <span className="text-xs text-ink-700">{m.description}</span>}
                     <span className="flex flex-wrap gap-1">{usingDivisions(system, zones, m.id).map(zoneChip)}</span>
                   </button>
                 </li>
               );
             })}
           </ul>
+          {moduleFlowPairs(system).length > 0 && (
+            <div>
+              <h4 className="text-xs font-semibold text-ink-500">Data between modules</h4>
+              <ul className="flex flex-col gap-1 px-2 py-1 text-sm">
+                {moduleFlowPairs(system).map((f) => (
+                  <li key={`${f.fromModuleId}>${f.toModuleId}`}>
+                    <span className="font-medium">{f.data.join(', ')}</span>
+                    <span className="block text-xs text-ink-500">
+                      {moduleName(system, f.fromModuleId)} → {moduleName(system, f.toModuleId)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
       )}
       <section className="flex flex-col gap-2 rounded-md border border-ink-200 bg-harbor-50/60 p-3" aria-label="Ownership and usage">

@@ -39,7 +39,7 @@ const yearsFrom = (from: number, to: number) => Array.from({ length: to - from +
 const ORIGIN_YEARS = yearsFrom(FIRST_SYSTEM_YEAR, CURRENT_YEAR);
 
 type Errors = Partial<
-  Record<'name' | 'acronym' | 'zoneId' | 'owningZoneId' | 'usingZoneIds' | 'docs' | 'yearIntroduced' | 'modules' | 'revamps' | 'decommissionYear' | 'inputs' | 'outputs', string>
+  Record<'name' | 'acronym' | 'zoneId' | 'owningZoneId' | 'usingZoneIds' | 'docs' | 'yearIntroduced' | 'modules' | 'revamps' | 'decommissionYear' | 'inputs' | 'outputs' | 'moduleFlows', string>
 >;
 
 export function validateSystem(v: NewSystem, all: System[], selfId?: string, zones: Zone[] = []): Errors {
@@ -60,6 +60,10 @@ export function validateSystem(v: NewSystem, all: System[], selfId?: string, zon
   }
   if ((v.inputs ?? []).some((i) => !i.data.trim() || !i.fromSystemId)) e.inputs = 'For each input, enter the data and choose the system it comes from.';
   else if ((v.inputs ?? []).some((i) => i.fromSystemId === selfId)) e.inputs = 'A system cannot send input to itself.';
+  const live = new Set((v.modules ?? []).map((m) => m.id));
+  const flows = (v.moduleFlows ?? []).filter((f) => live.has(f.fromModuleId) || live.has(f.toModuleId) || !f.fromModuleId || !f.toModuleId);
+  if (flows.some((f) => !f.data.trim() || !f.fromModuleId || !f.toModuleId)) e.moduleFlows = 'For each module flow, enter the data and choose both modules.';
+  else if (flows.some((f) => f.fromModuleId === f.toModuleId)) e.moduleFlows = 'A module flow needs two different modules.';
   if ((v.outputs ?? []).some((o) => !o.data.trim() || !o.toSystemId)) e.outputs = 'For each output, enter the data and choose the system it goes to.';
   else if ((v.outputs ?? []).some((o) => o.toSystemId === selfId)) e.outputs = 'A system cannot send output to itself.';
   if (!v.zoneId) e.zoneId = 'Choose the zone where the building is displayed.';
@@ -105,6 +109,7 @@ export function SystemForm({
   const setStatus = (status: NewSystem['status']) =>
     setV((x) => ({ ...x, status, decommissionYear: status === 'Decommission' ? (x.decommissionYear ?? CURRENT_YEAR) : undefined }));
 
+  const ownModule = (id?: string) => (id && v.modules?.some((m) => m.id === id) ? id : undefined);
   const submit = (ev: FormEvent) => {
     ev.preventDefault();
     const e = validateSystem(v, systems, selfId, allZones);
@@ -115,14 +120,20 @@ export function SystemForm({
       name: v.name.trim(),
       acronym: v.acronym.trim(),
       usingZoneIds: [...new Set(v.usingZoneIds)],
-      modules: v.modules?.length ? v.modules.map((m) => ({ ...m, name: m.name.trim(), usingZoneIds: [...new Set(m.usingZoneIds)] })) : undefined,
+      modules: v.modules?.length
+        ? v.modules.map((m) => ({ ...m, name: m.name.trim(), description: m.description?.trim() || undefined, usingZoneIds: [...new Set(m.usingZoneIds)] }))
+        : undefined,
       buildProgress: developing ? (v.buildProgress ?? 0) : undefined,
       yearIntroduced: developing ? v.yearIntroduced : undefined,
       decommissionYear: decommissioned ? v.decommissionYear : undefined,
       productTeam: v.productTeam?.trim() ?? '',
       revamps: (v.revamps ?? []).map((r) => ({ ...r, areas: r.areas.trim() })),
-      inputs: (v.inputs ?? []).map((i) => ({ ...i, data: i.data.trim() })),
-      outputs: (v.outputs ?? []).map((o) => ({ ...o, data: o.data.trim() })),
+      // Module references to modules that were removed are dropped.
+      inputs: (v.inputs ?? []).map((i) => ({ ...i, data: i.data.trim(), moduleId: ownModule(i.moduleId) })),
+      outputs: (v.outputs ?? []).map((o) => ({ ...o, data: o.data.trim(), moduleId: ownModule(o.moduleId) })),
+      moduleFlows: (v.moduleFlows ?? [])
+        .filter((f) => ownModule(f.fromModuleId) && ownModule(f.toModuleId))
+        .map((f) => ({ ...f, data: f.data.trim() })),
       docs: v.docs.filter((d) => d.url.trim()).map((d) => ({ label: d.label.trim() || d.url.trim(), url: d.url.trim() })),
     });
   };
@@ -184,6 +195,7 @@ export function SystemForm({
       )}
       <ModulesEditor v={v} setV={setV} divisions={divisions} />
       {err('modules')}
+      <ModuleFlowsEditor v={v} setV={setV} errors={errors} />
       <DataFlowFields v={v} setV={setV} selfId={selfId} systems={systems} errors={errors} />
       <label className="flex flex-col gap-1">
         <span className="label">Description</span>
@@ -353,14 +365,17 @@ function ModulesEditor({ v, setV, divisions }: { v: NewSystem; setV: React.Dispa
     return (
       <div>
         <Button type="button" size="sm" icon={Plus} onClick={() => setOpen(true)}>
-          Split into modules
+          Add modules
         </Button>
       </div>
     );
   return (
     <fieldset className="flex flex-col gap-2 rounded-md border border-ink-200 p-3">
       <legend className="px-1 text-xs font-semibold text-ink-700">Modules ({modules.length})</legend>
-      <p className="text-xs text-ink-500">Use modules when parts of one system serve different divisions. It stays one building; each module shows as a pod.</p>
+      <p className="text-xs text-ink-500">
+        The system is the overall name; its modules are the parts that send and receive information. Modules can name which divisions use them. The system stays one building, with
+        each module as a pod.
+      </p>
       {modules.map((m, i) => (
         <div key={m.id} className="flex flex-col gap-1.5 rounded-md bg-harbor-50/70 p-2">
           <div className="flex gap-2">
@@ -375,6 +390,14 @@ function ModulesEditor({ v, setV, divisions }: { v: NewSystem; setV: React.Dispa
               <Trash2 className="h-4 w-4" />
             </button>
           </div>
+          <input
+            id={`mod-desc-${i}`}
+            className="input"
+            placeholder="What this module does (optional)"
+            value={m.description ?? ''}
+            onChange={(e) => update(modules.map((x) => (x.id === m.id ? { ...x, description: e.target.value } : x)))}
+            aria-label={`Module ${i + 1} description`}
+          />
           <div className="flex flex-wrap gap-1">
             {divisions.map((z) => {
               const on = m.usingZoneIds.includes(z.id);
@@ -574,6 +597,7 @@ function DataFlowFields({
   const others = systems.filter((s) => !s.archived && s.id !== selfId).sort((a, b) => a.acronym.localeCompare(b.acronym));
   const inputs = v.inputs ?? [];
   const outputs = v.outputs ?? [];
+  const ownModules = (v.modules ?? []).filter((m) => m.name.trim());
   const err = (k: keyof Errors) => errors[k] && <span className="text-xs font-medium text-red-700">{errors[k]}</span>;
   // Tally this draft against what the other systems currently list.
   const draftId = selfId ?? '__draft__';
@@ -589,35 +613,84 @@ function DataFlowFields({
     const update = (next: typeof list) => setV((x) => ({ ...x, [kind]: next }));
     return (
       <div className="flex flex-col gap-2">
-        {list.map((item, i) => (
-          <div key={item.id} className="grid grid-cols-[1fr_1fr_auto] gap-2">
-            <input
-              id={`${kind}-data-${i}`}
-              className="input"
-              aria-label={`${kind === 'inputs' ? 'Input' : 'Output'} data ${i + 1}`}
-              placeholder={kind === 'inputs' ? 'Input data' : 'Output data'}
-              value={item.data}
-              onChange={(e) => update(list.map((x) => (x.id === item.id ? { ...x, data: e.target.value } : x)) as typeof list)}
-            />
-            <select
-              id={`${kind}-system-${i}`}
-              className="input"
-              aria-label={kind === 'inputs' ? `From which system (input ${i + 1})` : `To which system (output ${i + 1})`}
-              value={'fromSystemId' in item ? item.fromSystemId : item.toSystemId}
-              onChange={(e) => update(list.map((x) => (x.id === item.id ? { ...x, [field]: e.target.value } : x)) as typeof list)}
-            >
-              <option value="">{kind === 'inputs' ? 'From which system…' : 'To which system…'}</option>
-              {others.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.acronym} · {s.name}
-                </option>
-              ))}
-            </select>
-            <button type="button" className="rounded-md px-2 text-ink-500 hover:bg-red-50 hover:text-red-700" aria-label={`Remove ${kind === 'inputs' ? 'input' : 'output'} ${i + 1}`} onClick={() => update(list.filter((x) => x.id !== item.id) as typeof list)}>
-              <Trash2 className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+        {list.map((item, i) => {
+          const otherId = 'fromSystemId' in item ? item.fromSystemId : item.toSystemId;
+          const otherModules = systems.find((s) => s.id === otherId)?.modules ?? [];
+          const ownField = 'moduleId';
+          const otherField = kind === 'inputs' ? 'fromModuleId' : 'toModuleId';
+          const otherModuleId = 'fromSystemId' in item ? item.fromModuleId : item.toModuleId;
+          const patch = (p: Record<string, string | undefined>) => update(list.map((x) => (x.id === item.id ? { ...x, ...p } : x)) as typeof list);
+          return (
+            <div key={item.id} className="flex flex-col gap-2 rounded-md border border-ink-200 p-2">
+              <div className="grid grid-cols-[1fr_auto] gap-2">
+                <input
+                  id={`${kind}-data-${i}`}
+                  className="input"
+                  aria-label={`${kind === 'inputs' ? 'Input' : 'Output'} data ${i + 1}`}
+                  placeholder={kind === 'inputs' ? 'Input data' : 'Output data'}
+                  value={item.data}
+                  onChange={(e) => patch({ data: e.target.value })}
+                />
+                <button type="button" className="rounded-md px-2 text-ink-500 hover:bg-red-50 hover:text-red-700" aria-label={`Remove ${kind === 'inputs' ? 'input' : 'output'} ${i + 1}`} onClick={() => update(list.filter((x) => x.id !== item.id) as typeof list)}>
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+              <select
+                id={`${kind}-system-${i}`}
+                className="input"
+                aria-label={kind === 'inputs' ? `From which system (input ${i + 1})` : `To which system (output ${i + 1})`}
+                value={otherId}
+                // A different system has different modules, so its module choice is cleared.
+                onChange={(e) => patch({ [field]: e.target.value, [otherField]: undefined })}
+              >
+                <option value="">{kind === 'inputs' ? 'From which system…' : 'To which system…'}</option>
+                {others.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.acronym} · {s.name}
+                  </option>
+                ))}
+              </select>
+              {(otherModules.length > 0 || ownModules.length > 0) && (
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {otherModules.length > 0 && (
+                    <select
+                      id={`${kind}-other-module-${i}`}
+                      className="input"
+                      aria-label={kind === 'inputs' ? `From which module of the sending system (input ${i + 1})` : `To which module of the receiving system (output ${i + 1})`}
+                      value={otherModuleId ?? ''}
+                      onChange={(e) => patch({ [otherField]: e.target.value || undefined })}
+                    >
+                      <option value="">{kind === 'inputs' ? 'From module: any' : 'To module: any'}</option>
+                      {otherModules.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {kind === 'inputs' ? 'From ' : 'To '}
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {ownModules.length > 0 && (
+                    <select
+                      id={`${kind}-own-module-${i}`}
+                      className="input"
+                      aria-label={kind === 'inputs' ? `Into which module of this system (input ${i + 1})` : `Sent by which module of this system (output ${i + 1})`}
+                      value={item.moduleId ?? ''}
+                      onChange={(e) => patch({ [ownField]: e.target.value || undefined })}
+                    >
+                      <option value="">{kind === 'inputs' ? 'Into this system’s module: any' : 'Sent by this system’s module: any'}</option>
+                      {ownModules.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {kind === 'inputs' ? 'Into ' : 'Sent by '}
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
         {err(kind)}
         <div>
           <Button
@@ -664,6 +737,47 @@ function DataFlowFields({
           ))}
         </div>
       )}
+    </fieldset>
+  );
+}
+
+/** Data passed between this system's own modules (shown once it has two or more modules). */
+function ModuleFlowsEditor({ v, setV, errors }: { v: NewSystem; setV: React.Dispatch<React.SetStateAction<NewSystem>>; errors: Errors }) {
+  const modules = (v.modules ?? []).filter((m) => m.name.trim());
+  if (modules.length < 2) return null;
+  const flows = v.moduleFlows ?? [];
+  const update = (next: NonNullable<NewSystem['moduleFlows']>) => setV((x) => ({ ...x, moduleFlows: next }));
+  const patch = (id: string, p: Partial<NonNullable<NewSystem['moduleFlows']>[number]>) => update(flows.map((f) => (f.id === id ? { ...f, ...p } : f)));
+  const pick = (id: string, value: string, field: 'fromModuleId' | 'toModuleId', i: number, label: string) => (
+    <select id={`modflow-${field === 'fromModuleId' ? 'from' : 'to'}-${i}`} className="input" aria-label={`${label} (module flow ${i + 1})`} value={value} onChange={(e) => patch(id, { [field]: e.target.value })}>
+      <option value="">{label}…</option>
+      {modules.map((m) => (
+        <option key={m.id} value={m.id}>
+          {m.name}
+        </option>
+      ))}
+    </select>
+  );
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-ink-200 p-3">
+      <legend className="px-1 text-xs font-semibold text-ink-700">Data between modules ({flows.length})</legend>
+      <p className="text-xs text-ink-500">Information passed from one module to another inside this system. In the Port World a trolley carries documents between the two pods.</p>
+      {flows.map((f, i) => (
+        <div key={f.id} className="grid gap-2 sm:grid-cols-[1.2fr_1fr_1fr_auto]">
+          <input id={`modflow-data-${i}`} className="input" placeholder="Data" aria-label={`Module flow ${i + 1} data`} value={f.data} onChange={(e) => patch(f.id, { data: e.target.value })} />
+          {pick(f.id, f.fromModuleId, 'fromModuleId', i, 'From module')}
+          {pick(f.id, f.toModuleId, 'toModuleId', i, 'To module')}
+          <button type="button" className="justify-self-end rounded-md px-2 py-1.5 text-ink-500 hover:bg-red-50 hover:text-red-700" aria-label={`Remove module flow ${i + 1}`} onClick={() => update(flows.filter((x) => x.id !== f.id))}>
+            <Trash2 className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+      {errors.moduleFlows && <span className="text-xs font-medium text-red-700">{errors.moduleFlows}</span>}
+      <div>
+        <Button type="button" size="sm" icon={Plus} id="sys-add-modflow" onClick={() => update([...flows, { id: newRowId(), data: '', fromModuleId: '', toModuleId: '' }])}>
+          Add data between modules
+        </Button>
+      </div>
     </fieldset>
   );
 }

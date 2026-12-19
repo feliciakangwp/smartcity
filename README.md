@@ -76,6 +76,7 @@ The migration and seed were checked against PostgreSQL 16:
 - Admin edits are written to `audit_logs`.
 - Two active zones cannot share a plot.
 - `20261027000000_system_lifecycle_and_data_flows.sql` adds the product team, year originated, decommission year, revamps and input / output data, and the `data_flow_tally` view (one row per sender → receiver pair with `ok`, `missing-output` or `missing-input`). Upgrading moves a built system's go-live year into `year_originated`. Only one revamp per system can be ticked for the age, a Decommission status needs a year, and a system cannot send data to itself.
+- `20261220000000_module_data_flows.sql` adds module descriptions, optional module columns on input and output data, and `system_module_flows` for data between a system's own modules. Triggers check that every module named on a row belongs to the right system; deleting a module clears it from data rows and removes its module flows.
 
 ## Port Nexus Overview and the theme
 
@@ -114,7 +115,13 @@ The **Systems** page lists every system in two groups, **Fully developed** and *
 
 **Tally check.** If System A lists input data from System B, System B must list output data to System A, and the other way round. A pair where only one side lists the flow is a **broken link**. Broken links are flagged on the Systems page, in the system's details, in the edit form (live, as you type), on the Port Nexus Overview and in the Port World. The check works on the pair of systems, so the data names do not have to match exactly.
 
-The demo seeds four **example** flows (marked "(example)") so the vans can be seen; one of them, TradeNet 4.1 → C2iS, is deliberately listed only by C2iS to show a broken link. Replace them with the real flows.
+**Modules.** Any system can be split into modules with **Add modules**: the system is the overall name, and its modules are the parts that send and receive information. Each module has a name, an optional description and the divisions that use it. Then:
+- Each input or output row can name the modules involved: which module of this system receives or sends it, and which module of the other system it comes from or goes to. "Any module" is fine when it is not known.
+- **Data between modules** (shown once a system has two or more modules) records information passed from one module to another inside the same system.
+- In the Port World a system with modules is a campus with one pod per module. For each pair of modules that pass data, a small trolley in the system's colour carries documents round the campus from one pod to the other and back.
+- The tally check stays per pair of systems, and one van still covers all data between two systems, whichever modules send it.
+
+The demo seeds **example** flows (marked "(example)") so the vans and trolleys can be seen: eCustoms Module 01 → Module 02 and Module 03 → Module 01 inside eCustoms, eCustoms Module 05 → ORION, and four flows between other systems; one of them, TradeNet 4.1 → C2iS, is deliberately listed only by C2iS to show a broken link. Replace them with the real flows.
 
 ## Cross-division shared systems
 
@@ -233,6 +240,7 @@ src/
     CameraRig.tsx          Smooth flights and ship following
     IntegrationLines.tsx   Arcs between buildings coloured by data type
     DataVans.tsx           Delivery vans for matched data flows, broken-down vans for broken links
+    buildings/ModuleCouriers.tsx  Trolleys carrying data between a system's modules
     Officers.tsx           Officers in navy uniforms patrolling the zones
   components/              App shell, dashboard, world overlays, forms, UI primitives
   pages/                   Routes, including admin/*

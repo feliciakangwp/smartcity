@@ -72,7 +72,17 @@ export type Criticality = (typeof CRITICALITIES)[number];
 export interface SystemModule {
   id: ID;
   name: string;
+  /** What the module does (optional). */
+  description?: string;
   usingZoneIds: ID[];
+}
+
+/** Data passed from one module to another inside the same system. */
+export interface ModuleFlow {
+  id: ID;
+  data: string;
+  fromModuleId: ID;
+  toModuleId: ID;
 }
 
 /** Systems older than this many years are drawn as legacy buildings. */
@@ -92,6 +102,10 @@ export interface DataInput {
   id: ID;
   data: string;
   fromSystemId: ID;
+  /** Module of this system that receives the data (optional). */
+  moduleId?: ID;
+  /** Module of the sending system the data comes from (optional). */
+  fromModuleId?: ID;
 }
 
 /** Data this system sends, and the system it goes to. */
@@ -99,6 +113,10 @@ export interface DataOutput {
   id: ID;
   data: string;
   toSystemId: ID;
+  /** Module of this system that sends the data (optional). */
+  moduleId?: ID;
+  /** Module of the receiving system the data goes to (optional). */
+  toModuleId?: ID;
 }
 
 /** Earliest year offered for "System originated". */
@@ -141,6 +159,8 @@ export interface System extends Audited {
   decommissionYear?: number;
   inputs?: DataInput[];
   outputs?: DataOutput[];
+  /** Data passed between this system's own modules. */
+  moduleFlows?: ModuleFlow[];
   /** Development progress 0–100 for Planned / In Development systems. */
   buildProgress?: number;
   /** Optional modules, each with its own using divisions. One building still represents the system. */

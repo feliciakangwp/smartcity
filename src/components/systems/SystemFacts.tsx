@@ -3,7 +3,7 @@
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { LEGACY_AGE_YEARS, type System } from '@/types/domain';
 import { ageBaseYear, buildState } from '@/lib/systemAge';
-import { brokenReason, dataFlowPairs, flowsFor, type DataFlowPair } from '@/lib/dataFlows';
+import { brokenReason, dataFlowPairs, flowsFor, moduleFlowPairs, moduleName, type DataFlowPair } from '@/lib/dataFlows';
 import { Chip } from '@/components/ui';
 
 export function BuildSummary({ system }: { system: System }) {
@@ -87,8 +87,14 @@ export function DataFlowList({
 
   const item = (p: DataFlowPair, dir: 'in' | 'out') => {
     const other = dir === 'in' ? p.fromId : p.toId;
-    const items = dir === 'in' ? (p.inputs.length ? p.inputs : p.outputs) : p.outputs.length ? p.outputs : p.inputs;
     const ok = p.status === 'ok';
+    // Each data item, preferring this system's own listing, with any modules named on it.
+    const fromSys = byId.get(p.fromId);
+    const toSys = byId.get(p.toId);
+    const rows =
+      (dir === 'in' && p.inputRows.length) || (dir === 'out' && !p.outputRows.length)
+        ? p.inputRows.map((r) => ({ data: r.data, fromMod: moduleName(fromSys, r.fromModuleId), toMod: moduleName(toSys, r.moduleId) }))
+        : p.outputRows.map((r) => ({ data: r.data, fromMod: moduleName(fromSys, r.moduleId), toMod: moduleName(toSys, r.toModuleId) }));
     return (
       <li key={`${p.fromId}>${p.toId}`}>
         <button
@@ -99,10 +105,19 @@ export function DataFlowList({
         >
           {dir === 'in' ? <ArrowDownLeft className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" aria-hidden /> : <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-ink-500" aria-hidden />}
           <span className="min-w-0 flex-1">
-            <span className="block font-medium">{items.join(', ')}</span>
             <span className="block text-xs text-ink-500">
               {dir === 'in' ? 'from' : 'to'} <b className="font-semibold text-ink-700">{name(other)}</b>
             </span>
+            {rows.map((r, k) => (
+              <span key={k} className="block">
+                <span className="font-medium">{r.data}</span>
+                {(r.fromMod || r.toMod) && (
+                  <span className="block text-xs text-ink-500">
+                    {r.fromMod ?? 'any module'} → {r.toMod ?? 'any module'}
+                  </span>
+                )}
+              </span>
+            ))}
             {!ok && <span className="mt-0.5 block text-xs font-semibold text-red-700">Broken link. {brokenReason(p, name)}</span>}
           </span>
           {ok ? (
@@ -129,6 +144,60 @@ export function DataFlowList({
         <h4 className="text-xs font-semibold text-ink-500">Output data ({outgoing.length})</h4>
         {outgoing.length ? <ul>{outgoing.map((p) => item(p, 'out'))}</ul> : <p className="px-2 py-1 text-sm text-ink-500">None recorded.</p>}
       </div>
+    </section>
+  );
+}
+
+/** The system's modules: what each does, and the data passed between them. */
+export function ModuleList({ system, selectedId, onSelect }: { system: System; selectedId?: string | null; onSelect?: (moduleId: string | null) => void }) {
+  const modules = system.modules ?? [];
+  if (!modules.length) return null;
+  const flows = moduleFlowPairs(system);
+  const name = (id: string) => moduleName(system, id) ?? '?';
+  return (
+    <section className="flex flex-col gap-2" aria-label="Modules">
+      <h3 className="text-sm font-semibold">Modules ({modules.length})</h3>
+      <ul className="flex flex-col gap-1">
+        {modules.map((m) => {
+          const on = m.id === selectedId;
+          const sends = (system.outputs ?? []).filter((o) => o.moduleId === m.id).length + flows.filter((f) => f.fromModuleId === m.id).length;
+          const gets = (system.inputs ?? []).filter((i) => i.moduleId === m.id).length + flows.filter((f) => f.toModuleId === m.id).length;
+          return (
+            <li key={m.id}>
+              <button
+                type="button"
+                disabled={!onSelect}
+                aria-pressed={onSelect ? on : undefined}
+                onClick={() => onSelect?.(on ? null : m.id)}
+                className={`flex w-full flex-col rounded-md border px-2 py-1.5 text-left text-sm ${on ? 'border-nexus-400 bg-nexus-100' : 'border-transparent enabled:hover:bg-harbor-50'}`}
+              >
+                <span className="font-medium">{m.name}</span>
+                {m.description && <span className="text-xs text-ink-700">{m.description}</span>}
+                {(sends > 0 || gets > 0) && (
+                  <span className="text-xs text-ink-500">
+                    Sends {sends} · receives {gets}
+                  </span>
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {flows.length > 0 && (
+        <div>
+          <h4 className="text-xs font-semibold text-ink-500">Data between modules ({flows.length})</h4>
+          <ul className="flex flex-col gap-1 px-2 py-1 text-sm">
+            {flows.map((f) => (
+              <li key={`${f.fromModuleId}>${f.toModuleId}`}>
+                <span className="font-medium">{f.data.join(', ')}</span>
+                <span className="block text-xs text-ink-500">
+                  {name(f.fromModuleId)} → {name(f.toModuleId)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }

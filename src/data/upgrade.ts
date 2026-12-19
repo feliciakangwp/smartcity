@@ -25,6 +25,7 @@ export function upgradeLandscape<T extends Partial<LandscapeData>>(data: T): T {
       revamps: Array.isArray(s.revamps) ? s.revamps : [],
       inputs: Array.isArray(s.inputs) ? s.inputs : [],
       outputs: Array.isArray(s.outputs) ? s.outputs : [],
+      moduleFlows: Array.isArray(s.moduleFlows) ? s.moduleFlows : [],
     };
   });
 

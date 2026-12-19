@@ -11,6 +11,7 @@ import { setHoverCursor } from '../cursor';
 import { buildingMats, mat, tint, type BuildingMats, type Tone } from '../materials';
 import { Label } from '../Label';
 import { Archetype, archetypeHeight, B, Cyl } from './archetypes';
+import { ModuleCouriers, podAngle } from './ModuleCouriers';
 
 interface Props {
   placement: SystemPlacement;
@@ -59,7 +60,7 @@ export const SystemBuilding = memo(function SystemBuilding({ placement, accent, 
       {site ? (
         <ConstructionSite f={f} progress={state.progress} accent={accent} dim={tone === 'dim'} />
       ) : hasModules ? (
-        <ModuleCampus systemId={system.id} modules={system.modules!} f={f} m={m} accent={accent} />
+        <ModuleCampus system={system} f={f} m={m} accent={accent} />
       ) : (
         <Archetype category={system.category} f={f} m={m} />
       )}
@@ -212,7 +213,9 @@ function ModernTrim({ f, h, accent, dim }: { f: number; h: number; accent: strin
 }
 
 /** A system split into modules: one central core with a pod per module. Click a pod to see who uses it. */
-function ModuleCampus({ systemId, modules, f, m, accent }: { systemId: string; modules: { id: string; name: string }[]; f: number; m: BuildingMats; accent: string }) {
+function ModuleCampus({ system, f, m, accent }: { system: SystemPlacement['system']; f: number; m: BuildingMats; accent: string }) {
+  const systemId = system.id;
+  const modules = system.modules ?? [];
   const selectModule = useWorld((s) => s.selectModule);
   const selectedModuleId = useWorld((s) => s.selectedModuleId);
   const selectedSystem = useWorld((s) => (s.selection?.kind === 'system' ? s.selection.id : null));
@@ -225,7 +228,7 @@ function ModuleCampus({ systemId, modules, f, m, accent }: { systemId: string; m
       <Cyl r={f * 0.2} h={0.7} p={[0, coreH, 0]} m={m.accent} />
       <Cyl r={f * 0.27} h={0.25} p={[0, 0.12, 0]} m={m.roof} />
       {modules.map((mod, i) => {
-        const a = (i / n) * Math.PI * 2;
+        const a = podAngle(i, n);
         const r = f * 0.4;
         const active = selectedSystem === systemId && selectedModuleId === mod.id;
         const ph = f * (0.14 + (i % 3) * 0.03);
@@ -246,6 +249,7 @@ function ModuleCampus({ systemId, modules, f, m, accent }: { systemId: string; m
           </group>
         );
       })}
+      <ModuleCouriers system={system} f={f} accent={accent} />
     </group>
   );
 }
