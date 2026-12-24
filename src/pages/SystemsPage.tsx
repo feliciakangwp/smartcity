@@ -316,11 +316,9 @@ export default function SystemsPage() {
   );
 }
 
-/** Team name, then its members: "Trade Platforms · Ann, Ben". */
-const teamLabel = (s: System, users: AppUser[]) => {
-  const members = (s.teamUserIds ?? []).map((id) => users.find((u) => u.id === id)?.name).filter(Boolean).join(', ');
-  return [s.productTeam, members].filter(Boolean).join(' · ');
-};
+/** The team's members: "Ann Tan, Ben Lim". */
+const teamLabel = (s: System, users: AppUser[]) =>
+  (s.teamUserIds ?? []).map((id) => users.find((u) => u.id === id)?.name).filter(Boolean).join(', ');
 
 function SystemDetail({
   system,

@@ -1,6 +1,6 @@
 // Add / edit system form, shared by the Port World dialog and the Admin registry.
-import { useState, type FormEvent } from 'react';
-import { AlertTriangle, Check, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { AlertTriangle, CheckCircle2, Plus, Trash2, X } from 'lucide-react';
 import { CRITICALITIES, FIRST_SYSTEM_YEAR, LEGACY_AGE_YEARS, SYSTEM_CATEGORIES, SYSTEM_STATUSES, type System, type SystemModule, type Zone } from '@/types/domain';
 import { CURRENT_YEAR, ageBaseYear, isDeveloping } from '@/lib/systemAge';
 import { brokenReason, dataFlowPairs, flowsFor } from '@/lib/dataFlows';
@@ -181,12 +181,8 @@ export function SystemForm({
             ))}
           </select>
         </label>
-        <label className="flex flex-col gap-1">
-          <span className="label">Project / Product Team name</span>
-          <input id="sys-team" className="input" value={v.productTeam ?? ''} onChange={(e) => set('productTeam', e.target.value)} placeholder="e.g. Trade Platforms Team" />
-        </label>
+        <TeamMembers v={v} setV={setV} />
       </div>
-      <TeamMembers v={v} setV={setV} />
       <AgeFields v={v} setV={setV} age={age} ageHint={ageHint} errors={errors} setStatus={setStatus} />
       {developing && (
         <label className="flex flex-col gap-1">
@@ -762,42 +758,98 @@ function DataFlowFields({
   );
 }
 
-/** The users in the system's team. Users are added in Admin › User management. */
+/** The system's Project / Product Team: users from Admin › User management, added with the Add button. */
 function TeamMembers({ v, setV }: { v: NewSystem; setV: React.Dispatch<React.SetStateAction<NewSystem>> }) {
   const users = useLandscape((s) => s.users);
-  const team = v.teamUserIds ?? [];
-  const toggle = (id: string) => setV((x) => ({ ...x, teamUserIds: team.includes(id) ? team.filter((u) => u !== id) : [...team, id] }));
+  const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
+  const team = (v.teamUserIds ?? []).filter((id) => users.some((u) => u.id === id));
+  const setTeam = (ids: string[]) => setV((x) => ({ ...x, teamUserIds: ids }));
+  const term = q.trim().toLowerCase();
+  const choices = users.filter((u) => !team.includes(u.id) && (!term || `${u.name} ${u.email}`.toLowerCase().includes(term)));
+  const close = () => {
+    setOpen(false);
+    setQ('');
+  };
+  const search = useRef<HTMLInputElement>(null);
+  // While the list is open, Escape closes the list only, not the whole dialog.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpen(false);
+      setQ('');
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [open]);
   return (
-    <fieldset className="flex flex-col gap-2 rounded-md border border-ink-200 p-3">
-      <legend className="px-1 text-xs font-semibold text-ink-700">Project / Product Team members ({team.length})</legend>
-      {users.length === 0 ? (
-        <p className="text-xs text-ink-500">No users yet. Add them in Admin › User management, then add them to this team here.</p>
-      ) : (
-        <>
-          <p className="text-xs text-ink-500">Select everyone in the team. Team mates see the details and interfaces of the systems whose team they are in.</p>
-          <div className="flex flex-wrap gap-1.5">
-            {users.map((u) => {
-              const on = team.includes(u.id);
-              return (
-                <button
-                  key={u.id}
-                  type="button"
-                  id={`team-user-${u.id}`}
-                  aria-pressed={on}
-                  onClick={() => toggle(u.id)}
-                  title={u.email}
-                  className={cx('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold', on ? 'border-navy-700 bg-navy-800 text-white' : 'border-ink-200 bg-surface text-ink-700')}
-                >
-                  {on ? <Check className="h-3 w-3" aria-hidden /> : <Plus className="h-3 w-3" aria-hidden />}
-                  {u.name}
-                  <span className={cx('font-normal', on ? 'text-white/70' : 'text-ink-500')}>· {u.role}</span>
-                </button>
-              );
-            })}
+    <div className="flex flex-col gap-1">
+      <span className="label">Project / Product Team ({team.length})</span>
+      <div className="relative flex min-h-[38px] flex-wrap items-center gap-1.5 rounded-md border border-ink-200 bg-surface px-2 py-1.5">
+        {team.map((id) => {
+          const u = users.find((x) => x.id === id)!;
+          return (
+            <span key={id} className="inline-flex items-center gap-1 rounded-full border border-ink-200 bg-harbor-50 py-0.5 pl-2.5 pr-1 text-xs font-semibold text-ink-900" title={u.email}>
+              {u.name}
+              <span className="font-normal text-ink-500">· {u.role}</span>
+              <button type="button" aria-label={`Remove ${u.name} from the team`} onClick={() => setTeam(team.filter((x) => x !== id))} className="grid h-4 w-4 place-items-center rounded-full text-ink-500 hover:bg-ink-200 hover:text-ink-900">
+                <X className="h-3 w-3" aria-hidden />
+              </button>
+            </span>
+          );
+        })}
+        {users.length === 0 ? (
+          <span className="text-xs text-ink-500">No users yet. Add them in Admin › User management.</span>
+        ) : (
+          <button
+            type="button"
+            id="team-add"
+            aria-expanded={open}
+            disabled={team.length === users.length}
+            onClick={() => (open ? close() : setOpen(true))}
+            className="inline-flex items-center gap-1 rounded-full border border-dashed border-ink-300 px-2.5 py-0.5 text-xs font-semibold text-harbor-500 hover:bg-harbor-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Plus className="h-3 w-3" aria-hidden /> Add
+          </button>
+        )}
+        {open && (
+          <div className="absolute left-0 right-0 top-full z-30 mt-1 flex flex-col gap-1 rounded-md border border-ink-200 bg-surface p-2 shadow-lg">
+            <input id="team-search" ref={search} autoFocus className="input" placeholder="Search users by name or email" value={q} onChange={(e) => setQ(e.target.value)} />
+            <ul className="max-h-48 overflow-y-auto" role="listbox" aria-label="Users">
+              {choices.length === 0 && <li className="px-2 py-1.5 text-xs text-ink-500">{team.length === users.length ? 'Everyone is already in the team.' : 'No user matches.'}</li>}
+              {choices.map((u) => (
+                <li key={u.id}>
+                  <button
+                    type="button"
+                    id={`team-user-${u.id}`}
+                    onClick={() => {
+                      setTeam([...team, u.id]);
+                      setQ('');
+                      if (team.length + 1 === users.length) close();
+                      else search.current?.focus();
+                    }}
+                    className="flex w-full items-baseline justify-between gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-harbor-50"
+                  >
+                    <span className="font-semibold">{u.name}</span>
+                    <span className="truncate text-xs text-ink-500">
+                      {u.email} · {u.role}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="flex justify-end">
+              <button type="button" onClick={close} className="rounded px-2 py-1 text-xs font-semibold text-ink-700 hover:bg-ink-100">
+                Done
+              </button>
+            </div>
           </div>
-        </>
-      )}
-    </fieldset>
+        )}
+      </div>
+      <span className="text-[11px] text-ink-500">Team mates see the details and interfaces of the systems whose team they are in.</span>
+    </div>
   );
 }
 

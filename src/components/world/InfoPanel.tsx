@@ -254,10 +254,8 @@ function SystemDetails({ id }: { id: string }) {
       </section>
       <DataFlowList system={system} systems={live} onSelect={(sid) => select({ kind: 'system', id: sid }, true)} />
       {mine && <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-sm">
-        {(system.productTeam || (system.teamUserIds?.length ?? 0) > 0) && (
-          <Row label="Team">
-            {[system.productTeam, (system.teamUserIds ?? []).map((u) => appUsers.find((x) => x.id === u)?.name).filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
-          </Row>
+        {(system.teamUserIds?.length ?? 0) > 0 && (
+          <Row label="Team">{(system.teamUserIds ?? []).map((u) => appUsers.find((x) => x.id === u)?.name).filter(Boolean).join(', ')}</Row>
         )}
         {system.owner && <Row label="Owner">{system.owner}</Row>}
         {system.techStack && <Row label="Technology">{system.techStack}</Row>}
