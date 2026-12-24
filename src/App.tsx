@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router-dom';
+import { createBrowserRouter, Navigate, RouterProvider, useLocation, useRouteError } from 'react-router-dom';
+import { AppErrorBoundary } from '@/components/layout/AppErrorBoundary';
 import { AppShell } from '@/components/layout/AppShell';
 import { Toaster } from '@/components/ui/Toast';
 import { useLandscape } from '@/store/landscape';
@@ -32,9 +33,15 @@ function Home() {
   return page(<DashboardPage />);
 }
 
+/** Hands page errors to the app's error boundary (reload after a deploy, or a clear message). */
+function RouteError(): JSX.Element {
+  throw useRouteError();
+}
+
 const router = createBrowserRouter([
   {
     element: <AppShell />,
+    errorElement: <AppErrorBoundary><RouteError /></AppErrorBoundary>,
     children: [
       { path: '/', element: <Home /> },
       { path: '/world', element: page(<WorldPage />) },

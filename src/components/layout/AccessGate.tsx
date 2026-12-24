@@ -4,6 +4,7 @@ import { lazy, Suspense, useState, type FormEvent } from 'react';
 import { Anchor, Eye, EyeOff, Lock } from 'lucide-react';
 import { isUnlocked, unlock } from '@/lib/access';
 import { useTheme } from '@/lib/theme';
+import { AppErrorBoundary } from './AppErrorBoundary';
 
 const App = lazy(() => import('@/App'));
 
@@ -11,9 +12,11 @@ export function AccessGate() {
   const [open, setOpen] = useState(isUnlocked);
   if (open)
     return (
-      <Suspense fallback={<div className="grid h-full place-items-center text-sm font-semibold text-ink-500">Loading Port Nexus…</div>}>
-        <App />
-      </Suspense>
+      <AppErrorBoundary>
+        <Suspense fallback={<div className="grid h-full place-items-center text-sm font-semibold text-ink-500">Loading Port Nexus…</div>}>
+          <App />
+        </Suspense>
+      </AppErrorBoundary>
     );
   return <LoginPage onUnlock={() => setOpen(true)} />;
 }
