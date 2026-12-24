@@ -4,7 +4,7 @@
 import type { LandscapeData, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
 import { DEFAULT_PLOTS } from './layout';
 
-export const SEED_VERSION = 10;
+export const SEED_VERSION = 11;
 const STAMP = '2026-10-25T09:00:00.000Z';
 const audit = { createdAt: STAMP, updatedAt: STAMP, archived: false };
 
@@ -83,7 +83,7 @@ const external = (n: number, zoneN: number, acronym: string, name: string, purpo
   category: 'External System', status: 'Live', criticality: 'Medium', docs: [], ...audit,
 });
 
-/** Systems added with the POLARIS interfaces: external parties, and DAGS in the Trade zone. Years are not recorded. */
+/** Systems added with the POLARIS interfaces: external parties (years not recorded), and DAGS in the Trade zone (since 2017). */
 export const interfaceSystems = (): System[] => [
   external(11, 8, 'MAS', 'Monetary Authority of Singapore', 'Exchange rates.'),
   external(12, 8, 'AGD', "Accountant-General's Department", 'Accounting journals, collector statements and approved refund payment vouchers.'),
@@ -93,8 +93,8 @@ export const interfaceSystems = (): System[] => [
   external(16, 10, 'AXS', 'AXS', 'Payment information.'),
   external(17, 11, 'ACCESS', 'ACCESS', 'Duty/GST payment instructions.'),
   {
-    id: S(18), name: 'DAGS', acronym: 'DAGS', description: 'Year originated is not recorded yet.', zoneId: Z(1), owningZoneId: Z(1), usingZoneIds: [Z(1)],
-    businessPurpose: 'Default payments for DA grading.', category: 'Other', status: 'Live', criticality: 'Medium', docs: [], ...audit,
+    id: S(18), name: 'DAGS', acronym: 'DAGS', description: 'Built and live since 2017.', zoneId: Z(1), owningZoneId: Z(1), usingZoneIds: [Z(1)],
+    businessPurpose: 'Default payments for DA grading.', category: 'Other', status: 'Live', criticality: 'Medium', yearOriginated: 2017, docs: [], ...audit,
   },
 ];
 

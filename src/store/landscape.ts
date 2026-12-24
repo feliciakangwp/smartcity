@@ -154,6 +154,19 @@ export const useLandscape = create<LandscapeStore>()(
           state.systems = [...state.systems, ...interfaceSystems().filter((s) => !have.has(s.id) && zoneIds.has(s.zoneId))];
           state.systems = withPolarisInterfaces(stampPolarisModulesBuilt(state.systems));
         }
+        // v11: DAGS is built and has been live since 2017. Only an untouched record is filled in.
+        if (version < 11 && state.systems) {
+          const dags = createSeed().systems.find((s) => s.acronym === 'DAGS')!;
+          state.systems = state.systems.map((s) =>
+            s.id === dags.id
+              ? {
+                  ...s,
+                  yearOriginated: s.yearOriginated ?? dags.yearOriginated,
+                  description: s.description === 'Year originated is not recorded yet.' ? dags.description : s.description,
+                }
+              : s,
+          );
+        }
         return upgradeLandscape(state) as LandscapeStore;
       },
       partialize: (s) => {

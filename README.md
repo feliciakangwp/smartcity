@@ -123,7 +123,7 @@ The **Systems** page lists every system in two groups, **Fully developed** and *
 
 **Starting data.** The seed is the starting point for development:
 
-- 11 of the agency's systems (including DAGS in the Trade zone) and 7 external systems in four **external zones** on the outer plots of the map: *Other Ministry / Agency* (MAS, AGD, MOF), *Banks* (DBS, UOB), *AXS* and *ACCESS*. External zones are not divisions, so their systems have no owning or using division; they are listed separately on the Systems page and have no officers on patrol.
+- 11 of the agency's systems (including DAGS in the Trade zone, built and live since 2017) and 7 external systems in four **external zones** on the outer plots of the map: *Other Ministry / Agency* (MAS, AGD, MOF), *Banks* (DBS, UOB), *AXS* and *ACCESS*. External zones are not divisions, so their systems have no owning or using division; they are listed separately on the Systems page and have no officers on patrol.
 - eCustoms with its 12 modules (CAR, CLR, Common Services, eDW, ICS, IGH/IGB, PCL, RGI, RMS, SPU, TCMS, TNI). Which divisions use each one is still to be recorded.
 - POLARIS with the six modules of its functional specification. **Debt Management** and **Fees & Maintenance** are built; Billing, Payment, Reconciliation and Report Dashboard are not yet. Its data is in `src/data/polarisInterfaces.ts`: 10 flows between its modules (built only when both modules are) and 22 interfaces with other systems, recorded on both systems and marked **not built yet**. CES in the spec is Customs eServices. Traders and "other systems" are not recorded.
 
