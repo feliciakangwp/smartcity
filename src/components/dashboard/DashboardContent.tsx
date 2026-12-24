@@ -4,7 +4,8 @@ import { useMemo, useState } from 'react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Crosshair, X } from 'lucide-react';
 import { useWorld } from '@/store/world';
-import { STATUS_COLORS, impactOf, isExternal, owningDivision, usingDivisions, type ImpactEntry } from '@/lib/metrics';
+import { useLandscape } from '@/store/landscape';
+import { STATUS_COLORS, impactOf, owningDivision, usingDivisions, type ImpactEntry } from '@/lib/metrics';
 import { Button, Chip, cx, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
 import { useSummary } from './useSummary';
 import { chartInk, useTheme } from '@/lib/theme';
@@ -199,11 +200,12 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
   const impactId = useWorld((x) => x.impactSystemId);
   const setImpact = useWorld((x) => x.setImpactSystem);
   // Only Customs' own systems are offered; external systems still appear as their dependencies.
-  const own = s.systems.filter((x) => !isExternal(x, s.zones));
+  const own = s.systems;
   const [picked, setPicked] = useState<string>((impactId && own.some((x) => x.id === impactId) ? impactId : null) ?? own[0]?.id ?? '');
-  const byId = new Map(s.systems.map((x) => [x.id, x]));
-  const zoneById = new Map(s.zones.map((z) => [z.id, z]));
-  const impact = picked ? impactOf(picked, s.integrations, s.systems) : null;
+  const zones = useLandscape((x) => x.zones);
+  const byId = new Map(s.allSystems.map((x) => [x.id, x]));
+  const zoneById = new Map(zones.map((z) => [z.id, z]));
+  const impact = picked ? impactOf(picked, s.integrations, s.allSystems) : null;
 
   const notBuiltCount = (m: Map<string, ImpactEntry>) => [...m.values()].filter((e) => !e.built).length;
   const list = (m: Map<string, ImpactEntry>, dir: 'up' | 'down') =>

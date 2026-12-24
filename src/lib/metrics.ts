@@ -53,18 +53,27 @@ export function matchesFilter(s: System, zones: Zone[], f: SystemFilter) {
 const countBy = <T,>(items: T[], key: (t: T) => string, order: readonly string[]) =>
   order.map((name) => ({ name, value: items.filter((i) => key(i) === name).length }));
 
+/**
+ * Overview figures. They track Customs' own systems and zones only; external systems (other
+ * ministries, agencies, banks, providers) are left out of the counts and charts. They are kept
+ * in `allSystems`, and data flows and integrations with them still count, because they show
+ * which data Customs systems receive from or send to them.
+ */
 export function summarise(l: Landscape) {
-  const zones = activeZones(l.zones);
-  const systems = activeSystems(l.systems, l.zones);
-  const integrations = activeIntegrations(l.integrations, systems);
+  const zones = activeZones(l.zones).filter((z) => z.kind !== 'external');
+  const allSystems = activeSystems(l.systems, l.zones);
+  const systems = allSystems.filter((s) => !isExternal(s, l.zones));
+  const integrations = activeIntegrations(l.integrations, allSystems).filter((i) => systems.some((s) => s.id === i.sourceId || s.id === i.destinationId));
   const zoneOf = new Map(systems.map((s) => [s.id, s.zoneId]));
   const journeys = l.journeys.filter((j) => !j.archived);
 
   const degree = new Map<string, { in: number; out: number }>();
   for (const s of systems) degree.set(s.id, { in: 0, out: 0 });
   for (const i of integrations) {
-    degree.get(i.sourceId)!.out++;
-    degree.get(i.destinationId)!.in++;
+    const out = degree.get(i.sourceId);
+    const into = degree.get(i.destinationId);
+    if (out) out.out++;
+    if (into) into.in++;
   }
 
   const divisions = divisionZones(l.zones);
@@ -73,12 +82,13 @@ export function summarise(l: Landscape) {
   // Usage by a division other than the owner (unassigned owners count every user).
   const crossUsage = systems.flatMap((s) => usingDivisions(s, l.zones).filter((z) => z !== owningDivision(s, l.zones)).map((z) => ({ system: s, zoneId: z })));
 
-  const flows = dataFlowPairs(systems);
+  const flows = dataFlowPairs(allSystems);
   const broken = brokenLinks(flows);
 
   return {
     zones,
     systems,
+    allSystems,
     integrations,
     flows,
     broken,
