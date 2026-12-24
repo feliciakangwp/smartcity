@@ -7,15 +7,18 @@ import { useLandscape } from '@/store/landscape';
 import { activeSystems, activeZones, isExternal, isShared, matchesFilter, owningDivision, usingDivisions, type SystemFilter } from '@/lib/metrics';
 import { buildState, isDeveloping } from '@/lib/systemAge';
 import { brokenLinks, dataFlowPairs } from '@/lib/dataFlows';
-import { SYSTEM_CATEGORIES, SYSTEM_STATUSES, type System } from '@/types/domain';
+import { SYSTEM_CATEGORIES, SYSTEM_STATUSES, type AppUser, type System } from '@/types/domain';
 import { Button, Chip, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
 import { Modal } from '@/components/ui/Modal';
 import { toast } from '@/components/ui/Toast';
 import { SystemForm, blankSystem } from '@/components/forms/SystemForm';
-import { BuildSummary, DataFlowList, ModuleList } from '@/components/systems/SystemFacts';
+import { BuildSummary, DataFlowList, ModuleList, RestrictedNote } from '@/components/systems/SystemFacts';
+import { useViewer } from '@/store/viewer';
 
 export default function SystemsPage() {
   const zonesAll = useLandscape((s) => s.zones);
+  const users = useLandscape((s) => s.users);
+  const viewer = useViewer();
   const systemsAll = useLandscape((s) => s.systems);
   const { addSystem, updateSystem } = useLandscape();
   const navigate = useNavigate();
@@ -52,9 +55,9 @@ export default function SystemsPage() {
     return systems
       .filter((s) => (!zone || s.zoneId === zone) && (!category || s.category === category) && (!status || s.status === status))
       .filter((s) => matchesFilter(s, zonesAll, usage))
-      .filter((s) => !term || [s.name, s.acronym, s.description, s.businessPurpose, s.owner ?? '', s.productTeam ?? ''].some((f) => f.toLowerCase().includes(term)))
+      .filter((s) => !term || [s.name, s.acronym, s.description, s.businessPurpose, s.owner ?? '', teamLabel(s, users)].some((f) => f.toLowerCase().includes(term)))
       .sort((a, b) => (zoneById.get(a.zoneId)?.sortOrder ?? 0) - (zoneById.get(b.zoneId)?.sortOrder ?? 0) || a.acronym.localeCompare(b.acronym));
-  }, [systems, q, zone, category, status, usage, zonesAll, zoneById]);
+  }, [systems, q, zone, category, status, usage, zonesAll, zoneById, users]);
 
   const external = rows.filter((s) => isExternal(s, zonesAll));
   const developed = rows.filter((s) => !isDeveloping(s) && !isExternal(s, zonesAll));
@@ -72,7 +75,7 @@ export default function SystemsPage() {
             <tr>
               <th className="px-4 py-2">System</th>
               <th className="px-4 py-2">Display zone</th>
-              <th className="px-4 py-2">Product team</th>
+              <th className="px-4 py-2">Team</th>
               <th className="px-4 py-2">Status</th>
               <th className="px-4 py-2">{kind === 'developed' ? 'Years' : 'Progress'}</th>
               <th className="px-4 py-2">Owner · users</th>
@@ -116,7 +119,7 @@ export default function SystemsPage() {
                       {z?.name}
                     </span>
                   </td>
-                  <td className="px-4 py-2.5 text-ink-700">{s.productTeam || <span className="text-ink-300">—</span>}</td>
+                  <td className="px-4 py-2.5 text-ink-700">{teamLabel(s, users) || <span className="text-ink-300">—</span>}</td>
                   <td className="px-4 py-2.5">
                     <StatusChip status={s.status} />
                   </td>
@@ -146,6 +149,9 @@ export default function SystemsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-2.5">
+                    {!viewer.canSeeSystem(s.id) ? (
+                      <span className="text-xs text-ink-300">Not your team</span>
+                    ) : (
                     <span className="flex flex-wrap gap-1">
                       {n > 0 ? (
                         <Chip color="#dc2626">
@@ -158,12 +164,15 @@ export default function SystemsPage() {
                       )}
                       {notBuilt > 0 && <Chip color="#b45309">{notBuilt} not built</Chip>}
                     </span>
+                    )}
                   </td>
                   <td className="px-4 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                     <span className="inline-flex gap-1">
-                      <Button size="sm" variant="ghost" icon={Pencil} onClick={() => openSystem(s.id, true)} aria-label={`Edit ${s.name}`}>
-                        Edit
-                      </Button>
+                      {viewer.isAdmin && (
+                        <Button size="sm" variant="ghost" icon={Pencil} onClick={() => openSystem(s.id, true)} aria-label={`Edit ${s.name}`}>
+                          Edit
+                        </Button>
+                      )}
                       <Button
                         size="sm"
                         variant="ghost"
@@ -194,9 +203,11 @@ export default function SystemsPage() {
               {systems.length} systems across {zones.length} zones: {systems.filter((s) => !isDeveloping(s) && !isExternal(s, zonesAll)).length} fully developed, {systems.filter((s) => isDeveloping(s) && !isExternal(s, zonesAll)).length} still developing, {systems.filter((s) => isExternal(s, zonesAll)).length} external. Select a system to see and edit its details.
             </p>
           </div>
-          <Button variant="primary" icon={Plus} onClick={() => setParams({ new: '1' })} disabled={!zones.length}>
-            Add system
-          </Button>
+          {viewer.isAdmin && (
+            <Button variant="primary" icon={Plus} onClick={() => setParams({ new: '1' })} disabled={!zones.length}>
+              Add system
+            </Button>
+          )}
         </div>
 
         {broken.length > 0 && (
@@ -268,8 +279,8 @@ export default function SystemsPage() {
       </div>
 
       {open && (
-        <Modal title={editing ? `Edit ${open.acronym}` : `${open.acronym} · ${open.name}`} onClose={close} xwide={editing} wide={!editing}>
-          {editing ? (
+        <Modal title={editing && viewer.isAdmin ? `Edit ${open.acronym}` : open.acronym} onClose={close} xwide={editing && viewer.isAdmin} wide={!(editing && viewer.isAdmin)}>
+          {editing && viewer.isAdmin ? (
             <SystemForm
               key={open.id}
               initial={{ ...blankSystem(open.zoneId), ...open }}
@@ -287,7 +298,7 @@ export default function SystemsPage() {
           )}
         </Modal>
       )}
-      {creating && (
+      {creating && viewer.isAdmin && (
         <Modal title="Add system" onClose={close} xwide>
           <SystemForm
             initial={blankSystem(zones[0]?.id ?? '', zones)}
@@ -305,6 +316,12 @@ export default function SystemsPage() {
   );
 }
 
+/** Team name, then its members: "Trade Platforms · Ann, Ben". */
+const teamLabel = (s: System, users: AppUser[]) => {
+  const members = (s.teamUserIds ?? []).map((id) => users.find((u) => u.id === id)?.name).filter(Boolean).join(', ');
+  return [s.productTeam, members].filter(Boolean).join(' · ');
+};
+
 function SystemDetail({
   system,
   systems,
@@ -319,6 +336,9 @@ function SystemDetail({
   onShow: () => void;
 }) {
   const zones = useLandscape((s) => s.zones);
+  const users = useLandscape((s) => s.users);
+  const viewer = useViewer();
+  const mine = viewer.canSeeSystem(system.id);
   const zoneById = new Map(zones.map((z) => [z.id, z]));
   const owner = owningDivision(system, zones);
   const fact = (label: string, value: React.ReactNode) => (
@@ -337,26 +357,28 @@ function SystemDetail({
       </div>
       <p className="text-sm text-ink-700">{system.businessPurpose || system.description}</p>
       <dl className="grid gap-3 sm:grid-cols-3">
-        {fact('Project / Product Team', system.productTeam)}
+        {mine && fact('Project / Product Team', teamLabel(system, users))}
         {fact('Display zone', zoneById.get(system.zoneId)?.name)}
         {fact('Owning division', owner ? zoneById.get(owner)?.name : isExternal(system, zones) ? 'External (outside the agency)' : 'Unassigned')}
-        {fact('System owner', system.owner)}
-        {fact('Technology', system.techStack)}
+        {mine && fact('System owner', system.owner)}
+        {mine && fact('Technology', system.techStack)}
         {fact('Using divisions', usingDivisions(system, zones).map((id) => zoneById.get(id)?.name).join(', '))}
       </dl>
       <section className="rounded-md border border-ink-200 bg-harbor-50/60 p-3">
         <h3 className="mb-2 text-sm font-semibold">Age and lifecycle</h3>
         <BuildSummary system={system} />
       </section>
-      <ModuleList system={system} systems={systems} />
+      {mine ? <ModuleList system={system} systems={systems} /> : <RestrictedNote system={system} />}
       <DataFlowList system={system} systems={systems} onSelect={onSelect} />
       <div className="flex justify-end gap-2 border-t border-ink-200 pt-4">
         <Button variant="ghost" icon={MapPin} onClick={onShow}>
           Show in Port World
         </Button>
-        <Button variant="primary" icon={Pencil} onClick={onEdit} id="sys-edit">
-          Edit system
-        </Button>
+        {viewer.isAdmin && (
+          <Button variant="primary" icon={Pencil} onClick={onEdit} id="sys-edit">
+            Edit system
+          </Button>
+        )}
       </div>
     </div>
   );

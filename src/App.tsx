@@ -14,6 +14,7 @@ const AdminHome = lazy(() => import('@/pages/admin/AdminHome'));
 const AdminZones = lazy(() => import('@/pages/admin/AdminZones'));
 const AdminSystems = lazy(() => import('@/pages/admin/AdminSystems'));
 const AdminSettings = lazy(() => import('@/pages/admin/AdminSettings'));
+const AdminUsers = lazy(() => import('@/pages/admin/AdminUsers'));
 const AdminIntegrations = lazy(() => import('@/pages/admin/AdminReadOnly').then((m) => ({ default: m.AdminIntegrations })));
 const AdminJourneys = lazy(() => import('@/pages/admin/AdminReadOnly').then((m) => ({ default: m.AdminJourneys })));
 const AdminMaritime = lazy(() => import('@/pages/admin/AdminReadOnly').then((m) => ({ default: m.AdminMaritime })));
@@ -50,6 +51,7 @@ const router = createBrowserRouter([
           { path: 'integrations', element: page(<AdminIntegrations />) },
           { path: 'journeys', element: page(<AdminJourneys />) },
           { path: 'maritime', element: page(<AdminMaritime />) },
+          { path: 'users', element: page(<AdminUsers />) },
           { path: 'settings', element: page(<AdminSettings />) },
         ],
       },

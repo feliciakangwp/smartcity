@@ -1,9 +1,10 @@
 // Top navigation shared by every page, with the data-mode badge.
 import { NavLink, Outlet } from 'react-router-dom';
-import { Anchor, Database, LayoutDashboard, LogOut, Moon, Route, Settings2, Ship, Sun } from 'lucide-react';
+import { Anchor, Database, Eye, LayoutDashboard, LogOut, Moon, Route, Settings2, Ship, Sun } from 'lucide-react';
 import { accessRequired, lock } from '@/lib/access';
 import { useTheme } from '@/lib/theme';
 import { useLandscape } from '@/store/landscape';
+import { useViewer, useViewerStore } from '@/store/viewer';
 import { dataMode, supabaseConfigured } from '@/lib/datasource';
 import { cx } from '@/components/ui';
 
@@ -13,11 +14,12 @@ const NAV = [
   { to: '/', label: 'Port Nexus Overview', icon: LayoutDashboard, end: true },
   { to: '/systems', label: 'Systems', icon: Database },
   { to: '/journeys', label: 'Journeys', icon: Route },
-  { to: '/admin', label: 'Studio', icon: Settings2 },
+  { to: '/admin', label: 'Admin', icon: Settings2, adminOnly: true },
 ];
 
 export function AppShell() {
   const platform = useLandscape((s) => s.platform);
+  const viewer = useViewer();
   return (
     <div className="flex h-full flex-col">
       <header className="z-20 flex shrink-0 items-center gap-4 border-b border-navy-900 bg-navy-900 px-4 py-2 text-white">
@@ -31,7 +33,7 @@ export function AppShell() {
           </span>
         </NavLink>
         <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Main">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.filter((n) => !n.adminOnly || viewer.isAdmin).map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
               to={to}
@@ -48,6 +50,7 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
+        <ViewAs />
         <DataModeBadge />
         <ThemeToggle />
         {/* Port World sits on the right, beside Sign out */}
@@ -80,6 +83,44 @@ export function AppShell() {
         <Outlet />
       </main>
     </div>
+  );
+}
+
+/**
+ * Preview of what each user sees. Demo Mode has no per-person sign-in, so this is a preview,
+ * not access control. Shown once users are added in Admin › User management.
+ */
+function ViewAs() {
+  const users = useLandscape((s) => s.users);
+  const viewAsId = useViewerStore((s) => s.viewAsId);
+  const setViewAs = useViewerStore((s) => s.setViewAs);
+  if (!users.length) return null;
+  const current = users.some((u) => u.id === viewAsId) ? viewAsId! : '';
+  return (
+    <label
+      className={cx(
+        'flex shrink-0 items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-semibold',
+        current ? 'border-amber-300/60 bg-amber-300/15 text-amber-100' : 'border-white/15 text-harbor-300',
+      )}
+      title="Preview what a user sees. Demo Mode has no per-person sign-in, so this is not access control."
+    >
+      <Eye className="h-4 w-4" aria-hidden />
+      <span className="hidden xl:inline">View as</span>
+      <select
+        id="view-as"
+        aria-label="View as"
+        value={current}
+        onChange={(e) => setViewAs(e.target.value || null)}
+        className="max-w-[9rem] cursor-pointer bg-transparent text-xs font-semibold outline-none [&>option]:text-ink-900"
+      >
+        <option value="">Admin (all)</option>
+        {users.map((u) => (
+          <option key={u.id} value={u.id}>
+            {u.name} · {u.role}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

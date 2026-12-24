@@ -2,7 +2,7 @@
 // Demo Mode persists to localStorage; Phase 4 swaps in the Supabase adapter.
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
-import type { Integration, LandscapeData, PlatformSettings, SimulationSettings, System, Zone } from '@/types/domain';
+import type { AppUser, Integration, LandscapeData, PlatformSettings, SimulationSettings, System, Zone } from '@/types/domain';
 import { stampPolarisModulesBuilt, withPolarisInterfaces } from '@/data/polarisInterfaces';
 import { createSeed, externalZones, interfaceSystems, ECUSTOMS_ID, ECUSTOMS_MODULES, POLARIS_ID, POLARIS_MODULES, SEED_VERSION } from '@/data/seed';
 import { upgradeLandscape } from '@/data/upgrade';
@@ -29,6 +29,7 @@ const safeStorage: StateStorage = {
 
 export type NewSystem = Omit<System, 'id' | 'createdAt' | 'updatedAt' | 'archived'>;
 export type NewZone = Omit<Zone, 'id' | 'createdAt' | 'updatedAt' | 'archived' | 'sortOrder'>;
+export type NewUser = Pick<AppUser, 'name' | 'email' | 'role'>;
 
 interface Actions {
   addZone: (z: NewZone) => string;
@@ -39,6 +40,10 @@ interface Actions {
   updateSystem: (id: string, patch: Partial<System>) => void;
   archiveSystem: (id: string, archived?: boolean) => void;
   updateIntegration: (id: string, patch: Partial<Integration>) => void;
+  addUser: (u: NewUser) => string;
+  updateUser: (id: string, patch: Partial<NewUser>) => void;
+  /** Removes the user and takes them off every system team. */
+  removeUser: (id: string) => void;
   setPlatform: (patch: Partial<PlatformSettings>) => void;
   setSimulation: (patch: Partial<SimulationSettings>) => void;
   expandMap: () => void;
@@ -85,6 +90,18 @@ export const useLandscape = create<LandscapeStore>()(
 
       updateIntegration: (id, patch) =>
         set((s) => ({ integrations: s.integrations.map((x) => (x.id === id ? { ...x, ...patch, updatedAt: now() } : x)) })),
+
+      addUser: (u) => {
+        const id = newId();
+        set((s) => ({ users: [...s.users, { ...u, id, createdAt: now(), updatedAt: now(), archived: false }] }));
+        return id;
+      },
+      updateUser: (id, patch) => set((s) => ({ users: s.users.map((u) => (u.id === id ? { ...u, ...patch, updatedAt: now() } : u)) })),
+      removeUser: (id) =>
+        set((s) => ({
+          users: s.users.filter((u) => u.id !== id),
+          systems: s.systems.map((x) => (x.teamUserIds?.includes(id) ? { ...x, teamUserIds: x.teamUserIds.filter((u) => u !== id), updatedAt: now() } : x)),
+        })),
 
       setPlatform: (patch) => set((s) => ({ platform: { ...s.platform, ...patch } })),
       setSimulation: (patch) => set((s) => ({ simulation: { ...s.simulation, ...patch } })),
@@ -173,19 +190,30 @@ export const useLandscape = create<LandscapeStore>()(
           const clash = state.systems.some((s) => s.id !== ces.id && s.acronym.toUpperCase() === 'CES');
           if (!clash) state.systems = state.systems.map((s) => (s.id === ces.id && s.acronym === 'eServices' ? { ...s, acronym: 'CES' } : s));
         }
+        // v13: a small plot beside the Banks plot; AXS moves there if it is still on its original plot.
+        if (version < 13 && state.plots && state.zones) {
+          const seed = createSeed();
+          const annex = seed.plots.find((p) => p.label === 'Sembawang Annex')!;
+          if (!state.plots.some((p) => p.id === annex.id)) state.plots = [...state.plots, annex];
+          const axs = seed.zones.find((z) => z.name === 'AXS')!;
+          const jurongWest = seed.plots.find((p) => p.label === 'Jurong West')!;
+          const annexFree = !state.zones.some((z) => !z.archived && z.plotId === annex.id);
+          if (annexFree) state.zones = state.zones.map((z) => (z.id === axs.id && z.plotId === jurongWest.id ? { ...z, plotId: annex.id, updatedAt: now() } : z));
+        }
+        // v13: users and system teams arrive (normalised in upgradeLandscape).
         return upgradeLandscape(state) as LandscapeStore;
       },
       partialize: (s) => {
-        const { zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version } = s;
-        return { zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version };
+        const { users, zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version } = s;
+        return { users, zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version };
       },
     },
   ),
 );
 
 export function exportLandscape(): LandscapeData {
-  const { zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version } = useLandscape.getState();
-  return { zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version };
+  const { users, zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version } = useLandscape.getState();
+  return { users, zones, plots, systems, integrations, journeys, ships, berths, simulation, platform, version };
 }
 
 /** Light structural check before importing a JSON export. */

@@ -225,6 +225,8 @@ export const DEFAULT_PLOTS: ZonePlot[] = [
   plot(8, 'Sembawang', 270, 130, 1),
   plot(9, 'Ang Mo Kio', 325, 135, 1),
   plot(10, 'Pasir Ris', 445, 160, 1),
+  // A small plot for a single house, beside the Banks plot at Sembawang.
+  plot(11, 'Sembawang Annex', 246, 132, 1, 24, 24),
 ];
 
 export const NAV_MARKERS: { x: number; z: number; color: 'red' | 'green' }[] = [

@@ -2,7 +2,7 @@
 
 **Connecting Systems. Moving Information.**
 
-Port Nexus is a 3D ICT landscape drawn as a stylised Singapore. Buildings are ICT systems, districts are organisational divisions, and moving cargo stands for information flowing between systems. Container ports at Tuas and Queenstown, Changi Airport and the expressways run on a simulated timetable. The world is drawn from data, so zones, systems and integrations added in the Port Management Studio appear straight away.
+Port Nexus is a 3D ICT landscape drawn as a stylised Singapore. Buildings are ICT systems, districts are organisational divisions, and moving cargo stands for information flowing between systems. Container ports at Tuas and Queenstown, Changi Airport and the expressways run on a simulated timetable. The world is drawn from data, so zones, systems and integrations added in Admin appear straight away.
 
 > **Status: Phase 1 complete, plus parts of Phases 2 and 5.** See [Roadmap](#roadmap) for what is done and what is next.
 
@@ -129,6 +129,8 @@ The **Systems** page lists every system in two groups, **Fully developed** and *
 
 **Not built yet.** Modules have a "Module is built" tick and each input or output row an "Interface not built yet" tick. A built module lists the data it needs that is not available yet (from interfaces or modules not built). In the Port World a system in development with some built modules shows those as finished pods, around a ghost core and fenced pods still to be built; trolleys and delivery vans run only once both ends are built. Database: `built` columns on `system_data_inputs`, `system_data_outputs` and `system_modules`, and `zones.kind = 'external'` (migrations `20261224…` and `20261225…`). Browsers holding older demo data get these additions on their next visit; records already there are kept.
 
+**Users and teams.** Admin › User management adds people with a name, email and role: *Admin* (sees and manages everything) or *Team mate* (sees the whole Port Nexus, but only the details and interfaces of the systems whose team they are in). A system's edit page puts users in its Project / Product Team; a team can have several members. In Demo Mode there is no per-person sign-in, so **View as** in the header previews what each user sees. It is not access control. Enforcing roles needs the shared Supabase database with Supabase Auth: migration `20261227…` adds `app_users` and `system_team_members`, which only admins can write and which a signed-in user reads only for themselves (names and emails are not public). The same migration adds a small plot beside Banks (Sembawang Annex) and moves AXS onto it.
+
 ## Cross-division shared systems
 
 Each system has three separate zone fields:
@@ -143,7 +145,7 @@ Each system has three separate zone fields:
 
 **Modules:** a system can be split into modules, each with its own using divisions (for example eCustoms' 13 modules). It is still one record and one building, drawn as a campus with a pod per module. Clicking a pod, or a module in the side panel, highlights only that module's divisions. The system's users are everyone who uses any module.
 
-- **Shared Services Hub:** an ordinary zone whose kind is *shared services*, beside the Trade zone. It is edited, moved or archived in **Studio → Zones**, and any zone can be marked as shared services. A shared zone displays systems but cannot own or use them.
+- **Shared Services Hub:** an ordinary zone whose kind is *shared services*, beside the Trade zone. It is edited, moved or archived in **Admin → Zones**, and any zone can be marked as shared services. A shared zone displays systems but cannot own or use them.
 - **In the Port World:** selecting a system lights its building and every zone that uses it, and draws **flowing dashed lines in each division's colour** to those zones. Unrelated zones dim. These usage lines are deliberately different from integration arcs (solid, coloured by data type). A division using a system is not shown as an integration unless one is configured.
 - **Systems view filter** (bottom of the Port World): All, Division-owned, Shared or Unassigned. It has an optional **Show cross-division relationships** toggle.
 - **Dashboard:**
@@ -165,7 +167,7 @@ The map is traced from a reference map of Singapore (`src/data/layout.ts`): map 
 | Jurong Port → Pioneer → Jurong → PSA | Port highway with container shuttles between the two ports |
 | Pioneer | Compliance Centre and Enforcement HQ |
 | Between Bukit Timah and Serangoon | Trade Gateway, with the Shared Services Hub (eCustoms) beside it |
-| Marina / CBD | Finance Treasury (location not given in the brief; easy to move in Studio → Zones) |
+| Marina / CBD | Finance Treasury (location not given in the brief; easy to move in Admin → Zones) |
 | Changi | Changi Airport and the Traveller Checkpoint |
 
 Spare plots open with **Expand port map**: Jurong West, Sembawang, Ang Mo Kio and Pasir Ris.
@@ -200,15 +202,16 @@ The demo's originated years and the eCustoms module names and usage are **placeh
 | `/world` | Port World (3D) |
 | `/systems` | Systems: fully developed and still developing, with view and edit (`?system=<id>`) |
 | `/journeys` | Data Journey Explorer (`?system=<id>` filters to one system) |
-| `/admin` | Port Management Studio overview |
+| `/admin` | Admin overview |
 | `/admin/zones` | Zone Management |
 | `/admin/systems` | System Registry |
+| `/admin/users` | User management (name, email, role) |
 | `/admin/integrations` | Integration Manager (view only in Phase 1) |
 | `/admin/journeys` | Journey Builder (view only in Phase 1) |
 | `/admin/maritime` | Maritime Simulation (ambient toggle; view only otherwise) |
 | `/admin/settings` | Branding, graphics quality, JSON export/import, demo reset |
 
-The admin pages and the 3D world are lazy-loaded, so the Studio does not download Three.js.
+The admin pages and the 3D world are lazy-loaded, so Admin does not download Three.js.
 
 ## Architecture
 
@@ -310,7 +313,7 @@ ICT data flows (Phase 3) will be a separate layer and do not touch this simulati
 
 ### Phase 3: Integration and journey animation
 - [x] Integration data model, static arcs coloured by data type, incoming and outgoing lists
-- [ ] Add and edit integrations in the Studio
+- [ ] Add and edit integrations in Admin
 - [ ] Animated data containers along routes, with click-for-details
 - [ ] Journey playback (sequential steps, branches, one-to-many, many-to-one, bidirectional)
 - [ ] Journey Builder (ordered steps, branches, speed, preview, publish)

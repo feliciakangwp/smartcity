@@ -35,5 +35,10 @@ export function upgradeLandscape<T extends Partial<LandscapeData>>(data: T): T {
   const berths = (data.berths ?? []).map((b, i) => ({ ...(portIds.has(b.portId) ? b : { ...b, portId: PORTS[i % PORTS.length].id }), name: rename(b.name) }));
   const ships = (data.ships ?? []).map((s, i) => (portIds.has(s.portId) ? s : { ...s, portId: PORTS[i % PORTS.length].id }));
 
-  return { ...data, zones, systems, berths, ships };
+  const users = Array.isArray(data.users) ? data.users : [];
+  const userIds = new Set(users.map((u) => u.id));
+  // Team members must be known users.
+  const withTeams = systems.map((s) => ({ ...s, teamUserIds: (s.teamUserIds ?? []).filter((id) => userIds.has(id)) }));
+
+  return { ...data, users, zones, systems: withTeams, berths, ships };
 }

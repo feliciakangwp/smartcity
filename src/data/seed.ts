@@ -4,7 +4,7 @@
 import type { LandscapeData, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
 import { DEFAULT_PLOTS } from './layout';
 
-export const SEED_VERSION = 12;
+export const SEED_VERSION = 13;
 const STAMP = '2026-10-25T09:00:00.000Z';
 const audit = { createdAt: STAMP, updatedAt: STAMP, archived: false };
 
@@ -32,7 +32,8 @@ export const sharedHubZone = (): Zone =>
 export const externalZones = (): Zone[] => [
   zone(8, 'Other Ministry / Agency', 'Systems of other ministries and agencies (MAS, AGD, MOF).', '#64748b', 'generic', 'Ang Mo Kio', 7, 'external'),
   zone(9, 'Banks', 'Banking systems (DBS, UOB).', '#a16207', 'finance', 'Sembawang', 8, 'external'),
-  zone(10, 'AXS', 'AXS payment network.', '#db2777', 'generic', 'Jurong West', 9, 'external'),
+  // AXS is a small part of the picture: a small house beside the Banks plot.
+  zone(10, 'AXS', 'AXS payment network.', '#db2777', 'generic', 'Sembawang Annex', 9, 'external'),
   zone(11, 'ACCESS', 'ACCESS (duty/GST payment instructions).', '#0891b2', 'integration', 'Pasir Ris', 10, 'external'),
 ];
 
@@ -154,6 +155,8 @@ const ships: ShipConfig[] = [
 export function createSeed(): LandscapeData {
   return structuredClone({
     version: SEED_VERSION,
+    // No users yet: they are added in Admin › User management.
+    users: [],
     zones,
     plots: DEFAULT_PLOTS,
     systems,

@@ -5,6 +5,7 @@ import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YA
 import { Crosshair, X } from 'lucide-react';
 import { useWorld } from '@/store/world';
 import { useLandscape } from '@/store/landscape';
+import { useViewer } from '@/store/viewer';
 import { STATUS_COLORS, impactOf, owningDivision, usingDivisions, type ImpactEntry } from '@/lib/metrics';
 import { Button, Chip, cx, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
 import { useSummary } from './useSummary';
@@ -199,13 +200,16 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
   const s = useSummary();
   const impactId = useWorld((x) => x.impactSystemId);
   const setImpact = useWorld((x) => x.setImpactSystem);
-  // Only Customs' own systems are offered; external systems still appear as their dependencies.
-  const own = s.systems;
+  // Only Customs' own systems are offered (a team mate's own systems); external systems still appear as dependencies.
+  const viewer = useViewer();
+  const own = s.systems.filter((x) => viewer.canSeeSystem(x.id));
   const [picked, setPicked] = useState<string>((impactId && own.some((x) => x.id === impactId) ? impactId : null) ?? own[0]?.id ?? '');
   const zones = useLandscape((x) => x.zones);
   const byId = new Map(s.allSystems.map((x) => [x.id, x]));
   const zoneById = new Map(zones.map((z) => [z.id, z]));
-  const impact = picked ? impactOf(picked, s.integrations, s.allSystems) : null;
+  // Switching "View as" can leave the pick outside the list; fall back to the first system offered.
+  const current = own.some((x) => x.id === picked) ? picked : (own[0]?.id ?? '');
+  const impact = current ? impactOf(current, s.integrations, s.allSystems) : null;
 
   const notBuiltCount = (m: Map<string, ImpactEntry>) => [...m.values()].filter((e) => !e.built).length;
   const list = (m: Map<string, ImpactEntry>, dir: 'up' | 'down') =>
@@ -257,7 +261,7 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-[260px] flex-col gap-1">
           <span className="label">System</span>
-          <select id="impact-system" className="input" value={picked} onChange={(e) => setPicked(e.target.value)}>
+          <select id="impact-system" className="input" value={current} onChange={(e) => setPicked(e.target.value)} disabled={!own.length}>
             {own.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.acronym}
@@ -269,7 +273,7 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
           variant="primary"
           icon={Crosshair}
           onClick={() => {
-            setImpact(picked);
+            setImpact(current || null);
             onHighlight?.();
           }}
         >

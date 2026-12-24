@@ -13,6 +13,7 @@ import { Label } from '../Label';
 import { Archetype, archetypeHeight, B, Cyl } from './archetypes';
 import { ModuleCouriers, podAngle } from './ModuleCouriers';
 import { moduleNeeds } from '@/lib/dataFlows';
+import { useViewer } from '@/store/viewer';
 
 interface Props {
   placement: SystemPlacement;
@@ -301,8 +302,11 @@ function ModuleCampus({ system, f, m, accent, coreBuilt }: { system: SystemPlace
 /** Shown in an empty zone so administrators can place the first system. */
 export function AddSystemPlaceholder({ x, z, f, zoneId, accent }: { x: number; z: number; f: number; zoneId: string; accent: string }) {
   const open = useWorld((s) => s.openAddSystem);
+  // Only administrators add systems.
+  const isAdmin = useViewer().isAdmin;
   const dash = mat(accent, { opacity: 0.8 });
   const n = 10;
+  if (!isAdmin) return null;
   return (
     <group
       position={[x, LAND_Y + 0.3, z]}

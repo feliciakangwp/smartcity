@@ -157,8 +157,10 @@ export interface System extends Audited {
   docs: DocLink[];
   /** Slot inside the zone; undefined = auto-place. */
   slot?: number;
-  /** Project / product team (free text). */
+  /** Project / product team name (free text). */
   productTeam?: string;
+  /** Users in the system's team. Team mates see the details of the systems they are in. */
+  teamUserIds?: ID[];
   /** Year the system originated. With a ticked revamp, sets the system's age and its legacy / modern look. */
   yearOriginated?: number;
   /** Target go-live year, for systems still being developed. */
@@ -280,8 +282,20 @@ export interface PlatformSettings {
   mapRings: number;
 }
 
+export const USER_ROLES = ['Admin', 'Team mate'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
+/** A person who uses Port Nexus. Admins manage everything; team mates see the details of their own systems. */
+export interface AppUser extends Audited {
+  id: ID;
+  name: string;
+  email: string;
+  role: UserRole;
+}
+
 export interface LandscapeData {
   version: number;
+  users: AppUser[];
   zones: Zone[];
   plots: ZonePlot[];
   systems: System[];

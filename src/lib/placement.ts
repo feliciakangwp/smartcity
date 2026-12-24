@@ -22,6 +22,8 @@ export interface SystemPlacement {
 
 export const FRONT_STRIP = 12;
 const COLS = 3;
+/** Plots narrower than this are single-building plots. */
+const SMALL_PLOT = 32;
 
 export function layoutZones(zones: Zone[], plots: ZonePlot[], rings: number): ZoneLayout[] {
   const byId = new Map(plots.map((p) => [p.id, p]));
@@ -30,7 +32,8 @@ export function layoutZones(zones: Zone[], plots: ZonePlot[], rings: number): Zo
     .map((zone) => {
       const plot = byId.get(zone.plotId);
       if (!plot || plot.ring > rings) return null;
-      return { zone, plot, width: plot.width * zone.scale, depth: plot.depth * zone.scale, frontStrip: FRONT_STRIP * zone.scale };
+      // Small plots (e.g. a single house) keep a narrower front strip.
+      return { zone, plot, width: plot.width * zone.scale, depth: plot.depth * zone.scale, frontStrip: Math.min(FRONT_STRIP, plot.depth * 0.3) * zone.scale };
     })
     .filter((x): x is ZoneLayout => x !== null)
     .sort((a, b) => a.zone.sortOrder - b.zone.sortOrder);
@@ -62,7 +65,8 @@ export function placeSystems(layouts: ZoneLayout[], systems: System[]): Map<stri
   for (const l of layouts) {
     const list = systems.filter((s) => s.zoneId === l.zone.id && !s.archived);
     // A lone system with modules gets the whole build area for its campus.
-    if (list.length === 1 && (list[0].modules?.length ?? 0) > 0) {
+    // So does a lone system on a small plot, centred like a single house.
+    if (list.length === 1 && ((list[0].modules?.length ?? 0) > 0 || l.plot.width < SMALL_PLOT)) {
       const areaW = l.width - 6;
       const areaD = l.depth - l.frontStrip - 4;
       out.set(list[0].id, { system: list[0], zoneId: l.zone.id, x: l.plot.x, z: l.plot.z - l.depth / 2 + 2 + areaD / 2, footprint: Math.min(areaW, areaD) * 0.92, slot: 0 });

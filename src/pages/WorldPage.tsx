@@ -22,7 +22,7 @@ class SceneBoundary extends Component<{ children: ReactNode }, { error: boolean 
         <div className="grid h-full place-items-center bg-harbor-100 p-6 text-center">
           <div className="max-w-md">
             <h2 className="text-lg font-bold text-heading">The 3D port could not start</h2>
-            <p className="mt-2 text-sm text-ink-700">This browser or device did not provide WebGL. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on. The Dashboard, Systems and Studio pages still work.</p>
+            <p className="mt-2 text-sm text-ink-700">This browser or device did not provide WebGL. Try a current version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on. The Dashboard, Systems and Admin pages still work.</p>
           </div>
         </div>
       );

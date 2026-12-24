@@ -1,6 +1,6 @@
-// Add / edit system form, shared by the Port World dialog and the Studio registry.
+// Add / edit system form, shared by the Port World dialog and the Admin registry.
 import { useState, type FormEvent } from 'react';
-import { AlertTriangle, CheckCircle2, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Check, CheckCircle2, Plus, Trash2 } from 'lucide-react';
 import { CRITICALITIES, FIRST_SYSTEM_YEAR, LEGACY_AGE_YEARS, SYSTEM_CATEGORIES, SYSTEM_STATUSES, type System, type SystemModule, type Zone } from '@/types/domain';
 import { CURRENT_YEAR, ageBaseYear, isDeveloping } from '@/lib/systemAge';
 import { brokenReason, dataFlowPairs, flowsFor } from '@/lib/dataFlows';
@@ -127,6 +127,7 @@ export function SystemForm({
       yearIntroduced: developing ? v.yearIntroduced : undefined,
       decommissionYear: decommissioned ? v.decommissionYear : undefined,
       productTeam: v.productTeam?.trim() ?? '',
+      teamUserIds: [...new Set(v.teamUserIds ?? [])],
       revamps: (v.revamps ?? []).map((r) => ({ ...r, areas: r.areas.trim() })),
       // Module references to modules that were removed are dropped.
       inputs: (v.inputs ?? []).map((i) => ({ ...i, data: i.data.trim(), moduleId: ownModule(i.moduleId) })),
@@ -181,10 +182,11 @@ export function SystemForm({
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="label">Project / Product Team</span>
+          <span className="label">Project / Product Team name</span>
           <input id="sys-team" className="input" value={v.productTeam ?? ''} onChange={(e) => set('productTeam', e.target.value)} placeholder="e.g. Trade Platforms Team" />
         </label>
       </div>
+      <TeamMembers v={v} setV={setV} />
       <AgeFields v={v} setV={setV} age={age} ageHint={ageHint} errors={errors} setStatus={setStatus} />
       {developing && (
         <label className="flex flex-col gap-1">
@@ -755,6 +757,45 @@ function DataFlowFields({
             </div>
           ))}
         </div>
+      )}
+    </fieldset>
+  );
+}
+
+/** The users in the system's team. Users are added in Admin › User management. */
+function TeamMembers({ v, setV }: { v: NewSystem; setV: React.Dispatch<React.SetStateAction<NewSystem>> }) {
+  const users = useLandscape((s) => s.users);
+  const team = v.teamUserIds ?? [];
+  const toggle = (id: string) => setV((x) => ({ ...x, teamUserIds: team.includes(id) ? team.filter((u) => u !== id) : [...team, id] }));
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-md border border-ink-200 p-3">
+      <legend className="px-1 text-xs font-semibold text-ink-700">Project / Product Team members ({team.length})</legend>
+      {users.length === 0 ? (
+        <p className="text-xs text-ink-500">No users yet. Add them in Admin › User management, then add them to this team here.</p>
+      ) : (
+        <>
+          <p className="text-xs text-ink-500">Select everyone in the team. Team mates see the details and interfaces of the systems whose team they are in.</p>
+          <div className="flex flex-wrap gap-1.5">
+            {users.map((u) => {
+              const on = team.includes(u.id);
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  id={`team-user-${u.id}`}
+                  aria-pressed={on}
+                  onClick={() => toggle(u.id)}
+                  title={u.email}
+                  className={cx('inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold', on ? 'border-navy-700 bg-navy-800 text-white' : 'border-ink-200 bg-surface text-ink-700')}
+                >
+                  {on ? <Check className="h-3 w-3" aria-hidden /> : <Plus className="h-3 w-3" aria-hidden />}
+                  {u.name}
+                  <span className={cx('font-normal', on ? 'text-white/70' : 'text-ink-500')}>· {u.role}</span>
+                </button>
+              );
+            })}
+          </div>
+        </>
       )}
     </fieldset>
   );

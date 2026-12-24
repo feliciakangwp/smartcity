@@ -8,7 +8,8 @@ import { activeIntegrations, activeSystems, integrationsFor, isShared, owningDiv
 import { DATA_TYPE_COLORS, type Integration } from '@/types/domain';
 import { SHIP_STATES } from '@/sim/maritime';
 import { currentSim } from '@/world/maritime/SimContext';
-import { BuildSummary, DataFlowList, ModuleBuildNote } from '@/components/systems/SystemFacts';
+import { BuildSummary, DataFlowList, ModuleBuildNote, RestrictedNote } from '@/components/systems/SystemFacts';
+import { useViewer } from '@/store/viewer';
 import { moduleFlowPairs, moduleName } from '@/lib/dataFlows';
 import { Button, Chip, StatusChip, ZoneSwatch, cx } from '@/components/ui';
 
@@ -38,6 +39,7 @@ function ZoneDetails({ id }: { id: string }) {
   const usesElsewhere = activeSystems(allSystems, zones).filter((s) => s.zoneId !== id && usingDivisions(s, zones).includes(id));
   const select = useWorld((s) => s.select);
   const openAdd = useWorld((s) => s.openAddSystem);
+  const isAdmin = useViewer().isAdmin;
   if (!zone) return <p className="text-sm text-ink-500">This zone is no longer in the register.</p>;
   return (
     <div className="flex flex-col gap-4">
@@ -53,9 +55,11 @@ function ZoneDetails({ id }: { id: string }) {
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-semibold">Systems displayed here ({systems.length})</h3>
-          <Button size="sm" icon={Plus} onClick={() => openAdd(zone.id)}>
-            Add system
-          </Button>
+          {isAdmin && (
+            <Button size="sm" icon={Plus} onClick={() => openAdd(zone.id)}>
+              Add system
+            </Button>
+          )}
         </div>
         {systems.length === 0 ? (
           <p className="rounded-md border border-dashed border-ink-200 p-3 text-sm text-ink-500">No systems yet. Add the first one to place a building here.</p>
@@ -95,7 +99,7 @@ function ZoneDetails({ id }: { id: string }) {
         </div>
       )}
       <Link to={`/admin/zones?edit=${zone.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-harbor-500 hover:underline">
-        <Pencil className="h-3.5 w-3.5" /> Edit zone in Studio
+        <Pencil className="h-3.5 w-3.5" /> Edit zone in Admin
       </Link>
     </div>
   );
@@ -115,6 +119,7 @@ function SystemDetails({ id }: { id: string }) {
   const zones = useLandscape((s) => s.zones);
   const allSystems = useLandscape((s) => s.systems);
   const integrations = useLandscape((s) => s.integrations);
+  const appUsers = useLandscape((s) => s.users);
   const select = useWorld((s) => s.select);
   const focusOn = useWorld((s) => s.focusOn);
   const setImpact = useWorld((s) => s.setImpactSystem);
@@ -129,7 +134,12 @@ function SystemDetails({ id }: { id: string }) {
   const zoneById = new Map(zones.map((z) => [z.id, z]));
   const live = activeSystems(allSystems, zones);
   const byId = new Map(live.map((s) => [s.id, s]));
-  const { incoming, outgoing } = integrationsFor(id, activeIntegrations(integrations, live));
+  const viewer = useViewer();
+  const mine = viewer.canSeeSystem(id);
+  const { incoming, outgoing } = integrationsFor(
+    id,
+    activeIntegrations(integrations, live).filter((i) => viewer.canSeeFlow(i.sourceId, i.destinationId)),
+  );
   const ownerId = owningDivision(system, zones);
   const users = usingDivisions(system, zones);
   const shared = isShared(system, zones);
@@ -181,7 +191,8 @@ function SystemDetails({ id }: { id: string }) {
       </div>
       <p className="text-sm text-ink-700">{system.businessPurpose || system.description}</p>
       <BuildSummary system={system} />
-      {(system.modules?.length ?? 0) > 0 && (
+      {!mine && <RestrictedNote system={system} />}
+      {mine && (system.modules?.length ?? 0) > 0 && (
         <section className="flex flex-col gap-2" aria-label="Modules">
           <div className="flex items-baseline justify-between">
             <h3 className="text-sm font-semibold">Modules ({system.modules!.length})</h3>
@@ -242,14 +253,18 @@ function SystemDetails({ id }: { id: string }) {
         <p className="text-xs text-ink-500">Division usage is shown with flowing dashed lines. It is not an integration.</p>
       </section>
       <DataFlowList system={system} systems={live} onSelect={(sid) => select({ kind: 'system', id: sid }, true)} />
-      <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-sm">
-        {system.productTeam && <Row label="Product team">{system.productTeam}</Row>}
+      {mine && <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-sm">
+        {(system.productTeam || (system.teamUserIds?.length ?? 0) > 0) && (
+          <Row label="Team">
+            {[system.productTeam, (system.teamUserIds ?? []).map((u) => appUsers.find((x) => x.id === u)?.name).filter(Boolean).join(', ')].filter(Boolean).join(' · ')}
+          </Row>
+        )}
         {system.owner && <Row label="Owner">{system.owner}</Row>}
         {system.techStack && <Row label="Technology">{system.techStack}</Row>}
         {system.endpoints && <Row label="Endpoints"><span className="whitespace-pre-line font-mono text-xs">{system.endpoints}</span></Row>}
         <Row label="Last updated">{new Date(system.updatedAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</Row>
-      </dl>
-      {system.docs.length > 0 && (
+      </dl>}
+      {mine && system.docs.length > 0 && (
         <ul className="flex flex-col gap-1 text-sm">
           {system.docs.map((d) => (
             <li key={d.url}>
@@ -301,9 +316,11 @@ function SystemDetails({ id }: { id: string }) {
         <h3 className="mb-1 text-sm font-semibold">Outgoing integrations ({outgoing.length})</h3>
         {outgoing.length ? <ul>{outgoing.map((i) => flow(i, 'out'))}</ul> : <p className="text-sm text-ink-500">None recorded.</p>}
       </div>
-      <Link to={`/systems?system=${system.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-harbor-500 hover:underline">
-        <Pencil className="h-3.5 w-3.5" /> Edit system
-      </Link>
+      {viewer.isAdmin && (
+        <Link to={`/systems?system=${system.id}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-harbor-500 hover:underline">
+          <Pencil className="h-3.5 w-3.5" /> Edit system
+        </Link>
+      )}
     </div>
   );
 }

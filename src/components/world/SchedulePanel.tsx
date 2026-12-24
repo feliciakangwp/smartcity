@@ -4,6 +4,7 @@ import { AlertTriangle, CalendarClock, FileText, Plane, Ship, Truck, X } from 'l
 import { useLandscape } from '@/store/landscape';
 import { activeSystems } from '@/lib/metrics';
 import { dataFlowPairs } from '@/lib/dataFlows';
+import { useViewer } from '@/store/viewer';
 import { brokenVanSpot, useDataVans } from '@/world/DataVans';
 import { currentSims } from '@/world/maritime/SimContext';
 import type { ShipSim } from '@/sim/maritime';
@@ -144,7 +145,9 @@ function DataDeliveries() {
   const focusOn = useWorld((s) => s.focusOn);
   const vans = useDataVans();
   const live = activeSystems(systems, zones);
-  const pairs = dataFlowPairs(live);
+  const viewer = useViewer();
+  // Team mates see only deliveries to or from the systems in their team.
+  const pairs = dataFlowPairs(live).filter((p) => viewer.canSeeFlow(p.fromId, p.toId));
   if (!pairs.length) return null;
   const name = (id: string) => live.find((s) => s.id === id)?.acronym ?? '?';
   const sorted = [...pairs].sort((a, b) => Number(a.status === 'ok') - Number(b.status === 'ok') || Number(a.built) - Number(b.built));

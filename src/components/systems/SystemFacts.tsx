@@ -5,6 +5,7 @@ import { LEGACY_AGE_YEARS, type System } from '@/types/domain';
 import { ageBaseYear, buildState } from '@/lib/systemAge';
 import { brokenReason, dataFlowPairs, flowsFor, moduleFlowPairs, moduleName, moduleNeeds, type DataFlowPair } from '@/lib/dataFlows';
 import { Chip } from '@/components/ui';
+import { useViewer } from '@/store/viewer';
 
 export function BuildSummary({ system }: { system: System }) {
   const b = buildState(system);
@@ -79,7 +80,9 @@ export function DataFlowList({
   systems: System[];
   onSelect?: (id: string) => void;
 }) {
-  const pairs = dataFlowPairs(systems);
+  const viewer = useViewer();
+  // Team mates see only the data exchanged with the systems in their team.
+  const pairs = dataFlowPairs(systems).filter((p) => viewer.canSeeFlow(p.fromId, p.toId));
   const { incoming, outgoing } = flowsFor(system.id, pairs);
   const byId = new Map(systems.map((s) => [s.id, s]));
   const name = (id: string) => byId.get(id)?.acronym ?? 'Unknown';
@@ -154,6 +157,15 @@ export function DataFlowList({
 }
 
 const NOT_BUILT_TAG = 'whitespace-nowrap rounded bg-amber-100 px-1.5 py-px text-[11px] font-semibold text-amber-800';
+
+/** Shown to a team mate looking at a system outside their teams. */
+export function RestrictedNote({ system }: { system: System }) {
+  return (
+    <p className="rounded-md border border-ink-200 bg-harbor-50/60 px-3 py-2 text-xs text-ink-700">
+      You see the details of the systems in your team. For {system.acronym}, only the data it exchanges with your systems is shown.
+    </p>
+  );
+}
 
 /** Whether a module is built and, for a built module, the data it needs that is not available yet. */
 export function ModuleBuildNote({ system, systems, moduleId }: { system: System; systems: System[]; moduleId: string }) {

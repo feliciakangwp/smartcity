@@ -1,8 +1,9 @@
-// Port Management Studio shell with sidebar navigation.
+// Admin shell with sidebar navigation. Admins only.
 import { NavLink, Outlet } from 'react-router-dom';
-import { Anchor, Boxes, Cable, LayoutGrid, Map, Route, Settings } from 'lucide-react';
+import { Anchor, Boxes, Cable, LayoutGrid, Lock, Map, Route, Settings, Users } from 'lucide-react';
 import { supabaseConfigured } from '@/lib/datasource';
 import { cx } from '@/components/ui';
+import { useViewer } from '@/store/viewer';
 
 const ITEMS = [
   { to: '/admin', label: 'Overview', icon: LayoutGrid, end: true },
@@ -11,17 +12,27 @@ const ITEMS = [
   { to: '/admin/integrations', label: 'Integrations', icon: Cable },
   { to: '/admin/journeys', label: 'Journey Builder', icon: Route },
   { to: '/admin/maritime', label: 'Maritime', icon: Anchor },
+  { to: '/admin/users', label: 'User management', icon: Users },
   { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AdminLayout() {
+  const viewer = useViewer();
+  if (!viewer.isAdmin)
+    return (
+      <div className="mx-auto max-w-lg px-6 py-16 text-center">
+        <Lock className="mx-auto h-8 w-8 text-ink-500" aria-hidden />
+        <h1 className="mt-3 text-xl font-bold text-heading">Admin is for administrators</h1>
+        <p className="mt-2 text-sm text-ink-700">You are viewing as {viewer.user?.name}, a team mate. Switch “View as” in the header back to Admin to manage Port Nexus.</p>
+      </div>
+    );
   return (
     <div className="flex h-full flex-col md:flex-row">
       <aside className="shrink-0 border-b border-ink-200 bg-surface md:w-60 md:border-b-0 md:border-r">
         <div className="hidden px-4 pb-2 pt-5 md:block">
-          <div className="eyebrow">Port Management Studio</div>
+          <div className="eyebrow">Port Nexus Admin</div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible" aria-label="Studio">
+        <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible" aria-label="Admin">
           {ITEMS.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}

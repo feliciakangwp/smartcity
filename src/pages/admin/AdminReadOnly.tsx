@@ -1,4 +1,4 @@
-// Studio sections that are view-only in Phase 1: integrations, journeys, maritime.
+// Admin sections that are view-only in Phase 1: integrations, journeys, maritime.
 import { Link } from 'react-router-dom';
 import { useLandscape } from '@/store/landscape';
 import { DATA_TYPE_COLORS } from '@/types/domain';

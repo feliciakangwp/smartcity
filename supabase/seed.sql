@@ -11,7 +11,8 @@ insert into public.zone_plots (id, label, x, z, width, depth, ring) values
   ('10000000-0000-4000-8000-000000000107', 'Jurong West', -200, -28.8, 46, 42, 1),
   ('10000000-0000-4000-8000-000000000108', 'Sembawang', -48, -112, 46, 42, 1),
   ('10000000-0000-4000-8000-000000000109', 'Ang Mo Kio', 40, -104, 46, 42, 1),
-  ('10000000-0000-4000-8000-000000000110', 'Pasir Ris', 232, -64, 46, 42, 1);
+  ('10000000-0000-4000-8000-000000000110', 'Pasir Ris', 232, -64, 46, 42, 1),
+  ('10000000-0000-4000-8000-000000000111', 'Sembawang Annex', -86.4, -108.80000000000001, 24, 24, 1);
 insert into public.zones (id, name, description, color, theme, kind, plot_id, scale, visible, sort_order) values
   ('a0000000-0000-4000-8000-000000000001', 'Trade Gateway', 'Trade-facing systems for declarations and permits.', '#2f7fe0', 'trade', 'division', '10000000-0000-4000-8000-000000000103', 1, true, 1),
   ('a0000000-0000-4000-8000-000000000002', 'Compliance Centre', 'Compliance and risk systems.', '#7c5ce0', 'compliance', 'division', '10000000-0000-4000-8000-000000000101', 1, true, 2),
@@ -21,7 +22,7 @@ insert into public.zones (id, name, description, color, theme, kind, plot_id, sc
   ('a0000000-0000-4000-8000-000000000007', 'Shared Services Hub', 'Shared centre beside the Trade zone for systems used across divisions, such as eCustoms.', '#0d9488', 'shared', 'shared', '10000000-0000-4000-8000-000000000104', 1, true, 6),
   ('a0000000-0000-4000-8000-000000000008', 'Other Ministry / Agency', 'Systems of other ministries and agencies (MAS, AGD, MOF).', '#64748b', 'generic', 'external', '10000000-0000-4000-8000-000000000109', 1, true, 7),
   ('a0000000-0000-4000-8000-000000000009', 'Banks', 'Banking systems (DBS, UOB).', '#a16207', 'finance', 'external', '10000000-0000-4000-8000-000000000108', 1, true, 8),
-  ('a0000000-0000-4000-8000-000000000010', 'AXS', 'AXS payment network.', '#db2777', 'generic', 'external', '10000000-0000-4000-8000-000000000107', 1, true, 9),
+  ('a0000000-0000-4000-8000-000000000010', 'AXS', 'AXS payment network.', '#db2777', 'generic', 'external', '10000000-0000-4000-8000-000000000111', 1, true, 9),
   ('a0000000-0000-4000-8000-000000000011', 'ACCESS', 'ACCESS (duty/GST payment instructions).', '#0891b2', 'integration', 'external', '10000000-0000-4000-8000-000000000110', 1, true, 10);
 insert into public.systems (id, name, acronym, description, display_zone_id, owning_zone_id, business_purpose, category, status, criticality, tech_stack, owner, endpoints, docs, year_introduced, build_progress, product_team, year_originated, decommission_year) values
   ('b0000000-0000-4000-8000-000000000001', 'Customs eServices', 'CES', 'Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Online services for traders.', 'Frontend / eService', 'Live', 'High', null, null, null, '[]'::jsonb, null, null, null, 2012, null),
