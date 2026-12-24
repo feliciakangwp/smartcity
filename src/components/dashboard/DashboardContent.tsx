@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Crosshair, X } from 'lucide-react';
 import { useWorld } from '@/store/world';
-import { STATUS_COLORS, impactOf, owningDivision, usingDivisions, type ImpactEntry } from '@/lib/metrics';
+import { STATUS_COLORS, impactOf, isExternal, owningDivision, usingDivisions, type ImpactEntry } from '@/lib/metrics';
 import { Button, Chip, cx, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
 import { useSummary } from './useSummary';
 import { chartInk, useTheme } from '@/lib/theme';
@@ -198,7 +198,9 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
   const s = useSummary();
   const impactId = useWorld((x) => x.impactSystemId);
   const setImpact = useWorld((x) => x.setImpactSystem);
-  const [picked, setPicked] = useState<string>(impactId ?? s.systems.find((x) => x.acronym === 'CRE')?.id ?? s.systems[0]?.id ?? '');
+  // Only Customs' own systems are offered; external systems still appear as their dependencies.
+  const own = s.systems.filter((x) => !isExternal(x, s.zones));
+  const [picked, setPicked] = useState<string>((impactId && own.some((x) => x.id === impactId) ? impactId : null) ?? own[0]?.id ?? '');
   const byId = new Map(s.systems.map((x) => [x.id, x]));
   const zoneById = new Map(s.zones.map((z) => [z.id, z]));
   const impact = picked ? impactOf(picked, s.integrations, s.systems) : null;
@@ -254,7 +256,7 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
         <label className="flex min-w-[260px] flex-col gap-1">
           <span className="label">System</span>
           <select id="impact-system" className="input" value={picked} onChange={(e) => setPicked(e.target.value)}>
-            {s.systems.map((x) => (
+            {own.map((x) => (
               <option key={x.id} value={x.id}>
                 {x.acronym}
               </option>
