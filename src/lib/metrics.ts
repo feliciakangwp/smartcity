@@ -2,7 +2,7 @@
 import type { Integration, Journey, System, Zone } from '@/types/domain';
 import { CRITICALITIES, MECHANISMS, SYSTEM_CATEGORIES, SYSTEM_STATUSES } from '@/types/domain';
 import { buildState } from './systemAge';
-import { brokenLinks, dataFlowPairs } from './dataFlows';
+import { brokenLinks, dataFlowPairs, moduleName } from './dataFlows';
 
 export interface Landscape {
   zones: Zone[];
@@ -136,18 +136,27 @@ export const STATUS_COLORS: Record<string, string> = {
   Retired: '#64748b',
 };
 
+export interface ImpactItem {
+  data: string;
+  /** Module of the selected system that sends or receives the data, when recorded. */
+  ownModule?: string;
+}
+
 export interface ImpactEntry {
   /** True when some link between the two systems is built. */
   built: boolean;
   /** The data exchanged (data flows and integration names). */
-  data: string[];
+  items: ImpactItem[];
+  /** Modules of the other system that take part, when recorded. */
+  modules: string[];
 }
 
 interface Dependency {
   from: string;
   to: string;
   built: boolean;
-  data: string[];
+  /** Data with the sending and receiving modules. */
+  items: { data: string; fromModule?: string; toModule?: string }[];
 }
 
 /**
@@ -156,21 +165,38 @@ interface Dependency {
  * interface is not built yet, or a planned integration, still counts, marked not built.
  */
 export function impactOf(systemId: string, integrations: Integration[], systems: System[] = []): { upstream: Map<string, ImpactEntry>; downstream: Map<string, ImpactEntry> } {
+  const byId = new Map(systems.map((s) => [s.id, s]));
   const deps: Dependency[] = [];
   for (const i of integrations) {
     const built = i.status !== 'Planned';
-    deps.push({ from: i.sourceId, to: i.destinationId, built, data: [i.name] });
-    if (i.direction === 'bidirectional') deps.push({ from: i.destinationId, to: i.sourceId, built, data: [i.name] });
+    deps.push({ from: i.sourceId, to: i.destinationId, built, items: [{ data: i.name }] });
+    if (i.direction === 'bidirectional') deps.push({ from: i.destinationId, to: i.sourceId, built, items: [{ data: i.name }] });
   }
-  for (const p of dataFlowPairs(systems)) deps.push({ from: p.fromId, to: p.toId, built: p.built, data: [...new Set(p.inputs.length ? p.inputs : p.outputs)] });
+  for (const p of dataFlowPairs(systems)) {
+    const from = byId.get(p.fromId);
+    const to = byId.get(p.toId);
+    // The receiver's listing first; the sender's fills in data the receiver does not list.
+    const rows = [
+      ...p.inputRows.map((r) => ({ data: r.data, fromModule: moduleName(from, r.fromModuleId), toModule: moduleName(to, r.moduleId) })),
+      ...p.outputRows.map((r) => ({ data: r.data, fromModule: moduleName(from, r.moduleId), toModule: moduleName(to, r.toModuleId) })),
+    ];
+    const items = new Map<string, Dependency['items'][number]>();
+    for (const r of rows) {
+      const had = items.get(r.data);
+      items.set(r.data, { data: r.data, fromModule: had?.fromModule ?? r.fromModule, toModule: had?.toModule ?? r.toModule });
+    }
+    deps.push({ from: p.fromId, to: p.toId, built: p.built, items: [...items.values()] });
+  }
 
   const result = (dir: 'up' | 'down') => {
     const out = new Map<string, ImpactEntry>();
     for (const d of deps) {
       const other = dir === 'up' ? (d.to === systemId ? d.from : null) : d.from === systemId ? d.to : null;
       if (!other || other === systemId) continue;
-      const e = out.get(other) ?? { built: false, data: [] };
-      out.set(other, { built: e.built || d.built, data: [...new Set([...e.data, ...d.data])] });
+      const e = out.get(other) ?? { built: false, items: [], modules: [] };
+      const items = d.items.map((x) => ({ data: x.data, ownModule: dir === 'up' ? x.toModule : x.fromModule }));
+      const modules = d.items.map((x) => (dir === 'up' ? x.fromModule : x.toModule)).filter((m): m is string => !!m);
+      out.set(other, { built: e.built || d.built, items: [...e.items, ...items], modules: [...new Set([...e.modules, ...modules])] });
     }
     return out;
   };

@@ -655,7 +655,7 @@ function DataFlowFields({
                 <option value="">{kind === 'inputs' ? 'From which system…' : 'To which system…'}</option>
                 {others.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.acronym} · {s.name}
+                    {s.acronym}
                   </option>
                 ))}
               </select>

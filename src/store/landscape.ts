@@ -167,6 +167,12 @@ export const useLandscape = create<LandscapeStore>()(
               : s,
           );
         }
+        // v12: Customs eServices goes by CES. Only the untouched acronym is renamed.
+        if (version < 12 && state.systems) {
+          const ces = createSeed().systems.find((s) => s.acronym === 'CES')!;
+          const clash = state.systems.some((s) => s.id !== ces.id && s.acronym.toUpperCase() === 'CES');
+          if (!clash) state.systems = state.systems.map((s) => (s.id === ces.id && s.acronym === 'eServices' ? { ...s, acronym: 'CES' } : s));
+        }
         return upgradeLandscape(state) as LandscapeStore;
       },
       partialize: (s) => {

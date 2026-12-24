@@ -221,16 +221,22 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
                   <span className="flex min-w-0 items-center gap-2">
                     <ZoneSwatch color={zoneById.get(sys.zoneId)?.color ?? '#999'} />
                     <span className="font-semibold">{sys.acronym}</span>
-                    <span className="truncate text-ink-500">{sys.name}</span>
+                    {e.modules.length > 0 && <span className="truncate text-ink-500">{e.modules.join(', ')}</span>}
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5 text-xs">
                     {!e.built && <span className="rounded bg-amber-100 px-1.5 py-px font-semibold text-amber-800">Not built yet</span>}
                   </span>
                 </span>
-                {e.data.length > 0 && (
+                {e.items.length > 0 && (
                   <span className="text-xs text-ink-700">
                     {dir === 'up' ? 'Sends ' : 'Receives '}
-                    {e.data.join('; ')}
+                    {e.items.map((x, k) => (
+                      <span key={k}>
+                        {k > 0 && '; '}
+                        {x.data}
+                        {x.ownModule && <span className="text-ink-500"> ({dir === 'up' ? 'into' : 'from'} {x.ownModule})</span>}
+                      </span>
+                    ))}
                   </span>
                 )}
               </li>
@@ -250,7 +256,7 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
           <select id="impact-system" className="input" value={picked} onChange={(e) => setPicked(e.target.value)}>
             {s.systems.map((x) => (
               <option key={x.id} value={x.id}>
-                {x.acronym} · {x.name}
+                {x.acronym}
               </option>
             ))}
           </select>
