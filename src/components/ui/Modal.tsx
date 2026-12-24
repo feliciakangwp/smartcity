@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 export function Modal({ title, onClose, children, wide, xwide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean; xwide?: boolean }) {
@@ -7,6 +7,11 @@ export function Modal({ title, onClose, children, wide, xwide }: { title: string
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+  // New content (e.g. details → "Edit …", or another system) starts at the top.
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    body.current?.scrollTo({ top: 0 });
+  }, [title]);
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-navy-950/45 p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div role="dialog" aria-modal="true" aria-label={title} className={`panel flex max-h-[90vh] w-full flex-col ${xwide ? "max-w-5xl" : wide ? "max-w-3xl" : "max-w-xl"}`}>
@@ -16,7 +21,7 @@ export function Modal({ title, onClose, children, wide, xwide }: { title: string
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div ref={body} className="overflow-y-auto px-5 py-4">{children}</div>
       </div>
     </div>
   );
