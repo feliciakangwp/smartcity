@@ -18,7 +18,11 @@ insert into public.zones (id, name, description, color, theme, kind, plot_id, sc
   ('a0000000-0000-4000-8000-000000000003', 'Enforcement HQ', 'Investigation and enforcement systems.', '#ec7a1c', 'enforcement', 'division', '10000000-0000-4000-8000-000000000102', 1, true, 3),
   ('a0000000-0000-4000-8000-000000000004', 'Finance Treasury', 'Revenue and finance systems.', '#23a35a', 'finance', 'division', '10000000-0000-4000-8000-000000000105', 1, true, 4),
   ('a0000000-0000-4000-8000-000000000005', 'Traveller Checkpoint', 'Traveller declarations and GST payments at Changi.', '#e9b414', 'traveller', 'division', '10000000-0000-4000-8000-000000000106', 1, true, 5),
-  ('a0000000-0000-4000-8000-000000000007', 'Shared Services Hub', 'Shared centre beside the Trade zone for systems used across divisions, such as eCustoms.', '#0d9488', 'shared', 'shared', '10000000-0000-4000-8000-000000000104', 1, true, 6);
+  ('a0000000-0000-4000-8000-000000000007', 'Shared Services Hub', 'Shared centre beside the Trade zone for systems used across divisions, such as eCustoms.', '#0d9488', 'shared', 'shared', '10000000-0000-4000-8000-000000000104', 1, true, 6),
+  ('a0000000-0000-4000-8000-000000000008', 'Other Ministry / Agency', 'Systems of other ministries and agencies (MAS, AGD, MOF).', '#64748b', 'generic', 'external', '10000000-0000-4000-8000-000000000109', 1, true, 7),
+  ('a0000000-0000-4000-8000-000000000009', 'Banks', 'Banking systems (DBS, UOB).', '#a16207', 'finance', 'external', '10000000-0000-4000-8000-000000000108', 1, true, 8),
+  ('a0000000-0000-4000-8000-000000000010', 'AXS', 'AXS payment network.', '#db2777', 'generic', 'external', '10000000-0000-4000-8000-000000000107', 1, true, 9),
+  ('a0000000-0000-4000-8000-000000000011', 'ACCESS', 'ACCESS (duty/GST payment instructions).', '#0891b2', 'integration', 'external', '10000000-0000-4000-8000-000000000110', 1, true, 10);
 insert into public.systems (id, name, acronym, description, display_zone_id, owning_zone_id, business_purpose, category, status, criticality, tech_stack, owner, endpoints, docs, year_introduced, build_progress, product_team, year_originated, decommission_year) values
   ('b0000000-0000-4000-8000-000000000001', 'Customs eServices', 'eServices', 'Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Online services for traders.', 'Frontend / eService', 'Live', 'High', null, null, null, '[]'::jsonb, null, null, null, 2012, null),
   ('b0000000-0000-4000-8000-000000000002', 'TradeNet 4.1', 'TradeNet4.1', 'Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Current trade declaration and permit platform.', 'Core Processing', 'Live', 'Mission Critical', null, null, null, '[]'::jsonb, null, null, null, 2014, null),
@@ -29,26 +33,34 @@ insert into public.systems (id, name, acronym, description, display_zone_id, own
   ('b0000000-0000-4000-8000-000000000007', 'Kiosk', 'Kiosk', 'Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000005', 'Self-service kiosks for travellers at the checkpoint.', 'Frontend / eService', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, 2016, null),
   ('b0000000-0000-4000-8000-000000000008', 'Customs@SG', 'Customs@SG', 'Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000005', 'Traveller declarations and GST payments.', 'Frontend / eService', 'Live', 'High', null, null, null, '[]'::jsonb, null, null, null, 2019, null),
   ('b0000000-0000-4000-8000-000000000009', 'C2iS', 'C2iS', 'Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000003', 'Enforcement system.', 'Enforcement', 'Live', 'High', null, null, null, '[]'::jsonb, null, null, null, 2013, null),
-  ('b0000000-0000-4000-8000-000000000010', 'eCustoms', 'eCustoms', 'Shared across divisions through 12 modules. Which divisions use each module is still to be recorded. Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000007', null, 'Customs platform whose modules serve several divisions.', 'Core Processing', 'Live', 'Mission Critical', null, null, null, '[]'::jsonb, null, null, null, 2017, null);
-insert into public.system_modules (id, system_id, name, sort_order, description) values
-  ('e2000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000006', 'Debt Management', 0, 'Debt records, write-off, CFR and reports.'),
-  ('e2000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000006', 'Fees & Maintenance', 1, 'Fees, rates, exchange rates and duties.'),
-  ('e2000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000006', 'Billing', 2, 'Manual fees, credit notes and bill versions.'),
-  ('e2000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000006', 'Payment', 3, 'Ad hoc, instalment and late payment.'),
-  ('e2000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000006', 'Reconciliation', 4, 'Payment interfaces and reconciliation. Discovery pending.'),
-  ('e2000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000006', 'Report Dashboard', 5, 'Reporting. Discovery pending.'),
-  ('e1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000010', 'CAR', 0, null),
-  ('e1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000010', 'CLR', 1, null),
-  ('e1000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000010', 'Common Services', 2, null),
-  ('e1000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000010', 'eDW', 3, null),
-  ('e1000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000010', 'ICS', 4, null),
-  ('e1000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000010', 'IGH/IGB', 5, null),
-  ('e1000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000010', 'PCL', 6, null),
-  ('e1000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000010', 'RGI', 7, null),
-  ('e1000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000010', 'RMS', 8, null),
-  ('e1000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000010', 'SPU', 9, null),
-  ('e1000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000010', 'TCMS', 10, null),
-  ('e1000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000010', 'TNI', 11, null);
+  ('b0000000-0000-4000-8000-000000000010', 'eCustoms', 'eCustoms', 'Shared across divisions through 12 modules. Which divisions use each module is still to be recorded. Year originated is a placeholder until confirmed.', 'a0000000-0000-4000-8000-000000000007', null, 'Customs platform whose modules serve several divisions.', 'Core Processing', 'Live', 'Mission Critical', null, null, null, '[]'::jsonb, null, null, null, 2017, null),
+  ('b0000000-0000-4000-8000-000000000011', 'Monetary Authority of Singapore', 'MAS', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000008', null, 'Exchange rates.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000012', 'Accountant-General''s Department', 'AGD', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000008', null, 'Accounting journals, collector statements and approved refund payment vouchers.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000013', 'Ministry of Finance', 'MOF', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000008', null, 'Receives CFR reports via Finance.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000014', 'DBS Bank', 'DBS', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000009', null, 'Payment instructions (conditional), collection results and bank statements.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000015', 'United Overseas Bank', 'UOB', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000009', null, 'Payment matching and collection information.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000016', 'AXS', 'AXS', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000010', null, 'Payment information.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000017', 'ACCESS', 'ACCESS', 'External system, outside the agency. Recorded for the interfaces with POLARIS.', 'a0000000-0000-4000-8000-000000000011', null, 'Duty/GST payment instructions.', 'External System', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null),
+  ('b0000000-0000-4000-8000-000000000018', 'DAGS', 'DAGS', 'Year originated is not recorded yet.', 'a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'Default payments for DA grading.', 'Other', 'Live', 'Medium', null, null, null, '[]'::jsonb, null, null, null, null, null);
+insert into public.system_modules (id, system_id, name, sort_order, description, built) values
+  ('e2000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000006', 'Debt Management', 0, 'Debt records, write-off, CFR and reports.', true),
+  ('e2000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000006', 'Fees & Maintenance', 1, 'Fees, rates, exchange rates and duties.', true),
+  ('e2000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000006', 'Billing', 2, 'Manual fees, credit notes and bill versions.', false),
+  ('e2000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000006', 'Payment', 3, 'Ad hoc, instalment and late payment.', false),
+  ('e2000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000006', 'Reconciliation', 4, 'Payment interfaces and reconciliation. Discovery pending.', false),
+  ('e2000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000006', 'Report Dashboard', 5, 'Reporting. Discovery pending.', false),
+  ('e1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000010', 'CAR', 0, null, true),
+  ('e1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000010', 'CLR', 1, null, true),
+  ('e1000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000010', 'Common Services', 2, null, true),
+  ('e1000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000010', 'eDW', 3, null, true),
+  ('e1000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000010', 'ICS', 4, null, true),
+  ('e1000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000010', 'IGH/IGB', 5, null, true),
+  ('e1000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000010', 'PCL', 6, null, true),
+  ('e1000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000010', 'RGI', 7, null, true),
+  ('e1000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000010', 'RMS', 8, null, true),
+  ('e1000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000010', 'SPU', 9, null, true),
+  ('e1000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000010', 'TCMS', 10, null, true),
+  ('e1000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000010', 'TNI', 11, null, true);
 insert into public.system_module_usage (module_id, zone_id) values
   ('e2000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000004'),
   ('e2000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000004'),
@@ -57,6 +69,7 @@ insert into public.system_module_usage (module_id, zone_id) values
   ('e2000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000004'),
   ('e2000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000004');
 insert into public.system_data_inputs (id, system_id, data, from_system_id, module_id, from_module_id, built) values
+  ('f1000000-0000-4000-8000-000000000021', 'b0000000-0000-4000-8000-000000000001', 'Fee reference data', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000002', false),
   ('f1000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000002', 'Fee reference data', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000002', false),
   ('f1000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000006', 'Trader email address', 'b0000000-0000-4000-8000-000000000010', 'e2000000-0000-4000-8000-000000000003', 'e1000000-0000-4000-8000-000000000008', false),
   ('f1000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000006', 'Already paid transaction details', 'b0000000-0000-4000-8000-000000000008', 'e2000000-0000-4000-8000-000000000005', null, false),
@@ -65,19 +78,42 @@ insert into public.system_data_inputs (id, system_id, data, from_system_id, modu
   ('f1000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000006', 'GIRO application information (receiving module to verify)', 'b0000000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000004', null, false),
   ('f1000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000006', 'Composition sum and case reference', 'b0000000-0000-4000-8000-000000000009', 'e2000000-0000-4000-8000-000000000001', null, false),
   ('f1000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000006', 'Payment records', 'b0000000-0000-4000-8000-000000000009', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f1000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000006', 'Exchange rates (XML import used for population and testing until the interface is available)', 'b0000000-0000-4000-8000-000000000011', 'e2000000-0000-4000-8000-000000000002', null, false),
+  ('f1000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000006', 'Collection results / bank statement', 'b0000000-0000-4000-8000-000000000014', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f1000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000006', 'Collection results / bank statement', 'b0000000-0000-4000-8000-000000000015', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f1000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000006', 'Payment information', 'b0000000-0000-4000-8000-000000000016', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f1000000-0000-4000-8000-000000000016', 'b0000000-0000-4000-8000-000000000006', 'Duty/GST payment instruction', 'b0000000-0000-4000-8000-000000000017', 'e2000000-0000-4000-8000-000000000004', null, false),
+  ('f1000000-0000-4000-8000-000000000019', 'b0000000-0000-4000-8000-000000000006', 'Approved refund payment voucher (proposed direction)', 'b0000000-0000-4000-8000-000000000012', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f1000000-0000-4000-8000-000000000020', 'b0000000-0000-4000-8000-000000000006', 'Already paid transaction details', 'b0000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f1000000-0000-4000-8000-000000000022', 'b0000000-0000-4000-8000-000000000006', 'Default payments for DA grading (receiving module to verify)', 'b0000000-0000-4000-8000-000000000018', 'e2000000-0000-4000-8000-000000000005', null, false),
   ('f1000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000008', 'Fee reference data', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000002', false),
-  ('f1000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000009', 'Matched payment / settlement feedback', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false);
+  ('f1000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000009', 'Matched payment / settlement feedback', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
+  ('f1000000-0000-4000-8000-000000000018', 'b0000000-0000-4000-8000-000000000012', 'Accounting journals and collector statement for posting (proposed direction)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
+  ('f1000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000013', 'CFR reports via Finance (transmission unconfirmed)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000001', false),
+  ('f1000000-0000-4000-8000-000000000017', 'b0000000-0000-4000-8000-000000000014', 'Batch payment instructions (conditional on IBG decision)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000004', false);
 insert into public.system_data_outputs (id, system_id, data, to_system_id, module_id, to_module_id, built) values
+  ('f3000000-0000-4000-8000-000000000020', 'b0000000-0000-4000-8000-000000000001', 'Already paid transaction details', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
   ('f3000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000002', 'Already paid transaction details', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
   ('f3000000-0000-4000-8000-000000000005', 'b0000000-0000-4000-8000-000000000002', 'GIRO application information (receiving module to verify)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000004', false),
   ('f3000000-0000-4000-8000-000000000008', 'b0000000-0000-4000-8000-000000000006', 'Matched payment / settlement feedback', 'b0000000-0000-4000-8000-000000000009', 'e2000000-0000-4000-8000-000000000005', null, false),
   ('f3000000-0000-4000-8000-000000000009', 'b0000000-0000-4000-8000-000000000006', 'Fee reference data', 'b0000000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000002', null, false),
   ('f3000000-0000-4000-8000-000000000010', 'b0000000-0000-4000-8000-000000000006', 'Fee reference data', 'b0000000-0000-4000-8000-000000000008', 'e2000000-0000-4000-8000-000000000002', null, false),
+  ('f3000000-0000-4000-8000-000000000012', 'b0000000-0000-4000-8000-000000000006', 'CFR reports via Finance (transmission unconfirmed)', 'b0000000-0000-4000-8000-000000000013', 'e2000000-0000-4000-8000-000000000001', null, false),
+  ('f3000000-0000-4000-8000-000000000017', 'b0000000-0000-4000-8000-000000000006', 'Batch payment instructions (conditional on IBG decision)', 'b0000000-0000-4000-8000-000000000014', 'e2000000-0000-4000-8000-000000000004', null, false),
+  ('f3000000-0000-4000-8000-000000000018', 'b0000000-0000-4000-8000-000000000006', 'Accounting journals and collector statement for posting (proposed direction)', 'b0000000-0000-4000-8000-000000000012', 'e2000000-0000-4000-8000-000000000005', null, false),
+  ('f3000000-0000-4000-8000-000000000021', 'b0000000-0000-4000-8000-000000000006', 'Fee reference data', 'b0000000-0000-4000-8000-000000000001', 'e2000000-0000-4000-8000-000000000002', null, false),
   ('f3000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000007', 'Payment information', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
   ('f3000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000008', 'Already paid transaction details', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
   ('f3000000-0000-4000-8000-000000000006', 'b0000000-0000-4000-8000-000000000009', 'Composition sum and case reference', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000001', false),
   ('f3000000-0000-4000-8000-000000000007', 'b0000000-0000-4000-8000-000000000009', 'Payment records', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
-  ('f3000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000010', 'Trader email address', 'b0000000-0000-4000-8000-000000000006', 'e1000000-0000-4000-8000-000000000008', 'e2000000-0000-4000-8000-000000000003', false);
+  ('f3000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000010', 'Trader email address', 'b0000000-0000-4000-8000-000000000006', 'e1000000-0000-4000-8000-000000000008', 'e2000000-0000-4000-8000-000000000003', false),
+  ('f3000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000011', 'Exchange rates (XML import used for population and testing until the interface is available)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000002', false),
+  ('f3000000-0000-4000-8000-000000000019', 'b0000000-0000-4000-8000-000000000012', 'Approved refund payment voucher (proposed direction)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
+  ('f3000000-0000-4000-8000-000000000013', 'b0000000-0000-4000-8000-000000000014', 'Collection results / bank statement', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
+  ('f3000000-0000-4000-8000-000000000014', 'b0000000-0000-4000-8000-000000000015', 'Collection results / bank statement', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
+  ('f3000000-0000-4000-8000-000000000015', 'b0000000-0000-4000-8000-000000000016', 'Payment information', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false),
+  ('f3000000-0000-4000-8000-000000000016', 'b0000000-0000-4000-8000-000000000017', 'Duty/GST payment instruction', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000004', false),
+  ('f3000000-0000-4000-8000-000000000022', 'b0000000-0000-4000-8000-000000000018', 'Default payments for DA grading (receiving module to verify)', 'b0000000-0000-4000-8000-000000000006', null, 'e2000000-0000-4000-8000-000000000005', false);
 insert into public.system_module_flows (id, system_id, data, from_module_id, to_module_id) values
   ('f2000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000006', 'Fee selection, GST and default classification', 'e2000000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000003'),
   ('f2000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000006', 'Instalment and arrears rates', 'e2000000-0000-4000-8000-000000000002', 'e2000000-0000-4000-8000-000000000004'),
@@ -98,7 +134,8 @@ insert into public.system_division_usage (system_id, zone_id) values
   ('b0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000004'),
   ('b0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000005'),
   ('b0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000005'),
-  ('b0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000003');
+  ('b0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000003'),
+  ('b0000000-0000-4000-8000-000000000018', 'a0000000-0000-4000-8000-000000000001');
 insert into public.berths (id, name, port_id, x) values
   ('30000000-0000-4000-8000-000000000001', 'Jurong Port Berth 1', 'tuas', -385),
   ('30000000-0000-4000-8000-000000000002', 'Jurong Port Berth 2', 'tuas', -312),
@@ -119,4 +156,4 @@ insert into public.shipping_routes (name, kind, waypoints) values
   ('PSA departure', 'exit', '[[60,214],[190,420],[320,820]]'::jsonb),
   ('PSA anchorage', 'anchorage', '[[-110,292],[-30,312],[50,292]]'::jsonb);
 insert into public.simulation_settings (id, ambient_enabled, default_speed) values (true, true, 1);
-insert into public.dashboard_settings (id, platform_name, tagline, quality, map_rings) values (true, 'PORT NEXUS', 'Connecting Systems. Moving Information.', 'auto', 0);
+insert into public.dashboard_settings (id, platform_name, tagline, quality, map_rings) values (true, 'PORT NEXUS', 'Connecting Systems. Moving Information.', 'auto', 1);

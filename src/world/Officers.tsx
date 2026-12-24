@@ -54,7 +54,8 @@ export function Officers() {
       const edge = makeLoop([[x - hw, z - hd], [x + hw, z - hd], [x + hw, z + hd], [x - hw, z + hd]]);
       const walkZ = z + l.depth / 2 - l.frontStrip - 1.2;
       const walkway = makeLoop([[x - hw, walkZ - 0.8], [x + hw, walkZ - 0.8], [x + hw, walkZ + 0.8], [x - hw, walkZ + 0.8]]);
-      const count = l.zone.kind === 'shared' ? 4 : 6;
+      // Officers patrol the agency's own zones; external zones belong to other organisations.
+      const count = l.zone.kind === 'external' ? 0 : l.zone.kind === 'shared' ? 4 : 6;
       for (let i = 0; i < count; i++) {
         const base = i % 3 === 2 ? walkway : edge;
         const dir = i % 2 ? 1 : -1;

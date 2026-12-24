@@ -79,6 +79,27 @@ export interface ModuleFlowPair {
   fromModuleId: string;
   toModuleId: string;
   data: string[];
+  /** Built only when both modules are built. */
+  built: boolean;
+}
+
+/** A module counts as built unless it is marked not built yet. */
+export const moduleBuilt = (s: Pick<System, 'modules'>, moduleId: string) => s.modules?.find((m) => m.id === moduleId)?.built !== false;
+
+/** Data a module receives over interfaces or from modules that are not built yet. */
+export function moduleNeeds(s: System, systems: System[], moduleId: string): { data: string; from: string }[] {
+  const byId = new Map(systems.map((x) => [x.id, x]));
+  const fromSystem = (i: DataInput) => {
+    const other = byId.get(i.fromSystemId);
+    const mod = moduleName(other, i.fromModuleId);
+    return `${other?.acronym ?? 'Unknown'}${mod ? ` (${mod})` : ''}`;
+  };
+  return [
+    ...(s.inputs ?? []).filter((i) => i.moduleId === moduleId && i.built === false).map((i) => ({ data: i.data, from: fromSystem(i) })),
+    ...(s.moduleFlows ?? [])
+      .filter((f) => f.toModuleId === moduleId && !moduleBuilt(s, f.fromModuleId))
+      .map((f) => ({ data: f.data, from: moduleName(s, f.fromModuleId) ?? '?' })),
+  ];
 }
 
 /** Data passed between a system's own modules, one entry per from → to module pair. */
@@ -88,7 +109,7 @@ export function moduleFlowPairs(s: Pick<System, 'modules' | 'moduleFlows'>): Mod
   for (const f of s.moduleFlows ?? []) {
     if (!ids.has(f.fromModuleId) || !ids.has(f.toModuleId) || f.fromModuleId === f.toModuleId) continue;
     const k = `${f.fromModuleId}>${f.toModuleId}`;
-    if (!pairs.has(k)) pairs.set(k, { fromModuleId: f.fromModuleId, toModuleId: f.toModuleId, data: [] });
+    if (!pairs.has(k)) pairs.set(k, { fromModuleId: f.fromModuleId, toModuleId: f.toModuleId, data: [], built: moduleBuilt(s, f.fromModuleId) && moduleBuilt(s, f.toModuleId) });
     pairs.get(k)!.data.push(f.data);
   }
   return [...pairs.values()];

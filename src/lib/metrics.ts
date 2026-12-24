@@ -39,11 +39,13 @@ export function owningDivision(s: System, zones: Zone[]) {
 /** Derived, never stored: a system is shared when two or more divisions use it. */
 export const isShared = (s: System, zones: Zone[]) => usingDivisions(s, zones).length >= 2;
 export const inSharedZone = (s: System, zones: Zone[]) => zones.some((z) => z.id === s.zoneId && z.kind === 'shared');
+/** Systems of other agencies, banks and service providers, shown in an external zone. They have no owning division. */
+export const isExternal = (s: System, zones: Zone[]) => zones.some((z) => z.id === s.zoneId && z.kind === 'external');
 
 export type SystemFilter = 'all' | 'owned' | 'shared' | 'unassigned';
 export function matchesFilter(s: System, zones: Zone[], f: SystemFilter) {
   if (f === 'owned') return owningDivision(s, zones) !== null;
-  if (f === 'unassigned') return owningDivision(s, zones) === null;
+  if (f === 'unassigned') return owningDivision(s, zones) === null && !isExternal(s, zones);
   if (f === 'shared') return isShared(s, zones) || inSharedZone(s, zones);
   return true;
 }

@@ -31,7 +31,7 @@ sql += insert('systems', d.systems.map((s) => ({
   endpoints: s.endpoints ?? null, docs: s.docs, year_introduced: s.yearIntroduced ?? null, build_progress: s.buildProgress ?? null,
   product_team: s.productTeam || null, year_originated: s.yearOriginated ?? null, decommission_year: s.decommissionYear ?? null,
 })));
-sql += insert('system_modules', d.systems.flatMap((s) => (s.modules ?? []).map((m, i) => ({ id: m.id, system_id: s.id, name: m.name, sort_order: i, description: m.description ?? null }))));
+sql += insert('system_modules', d.systems.flatMap((s) => (s.modules ?? []).map((m, i) => ({ id: m.id, system_id: s.id, name: m.name, sort_order: i, description: m.description ?? null, built: m.built !== false }))));
 sql += insert('system_module_usage', d.systems.flatMap((s) => (s.modules ?? []).flatMap((m) => m.usingZoneIds.map((z) => ({ module_id: m.id, zone_id: z })))));
 sql += insert('system_revamps', d.systems.flatMap((s) => (s.revamps ?? []).map((r) => ({ id: r.id, system_id: s.id, year: r.year, areas: r.areas, use_for_age: r.useForAge }))));
 sql += insert('system_data_inputs', d.systems.flatMap((s) => (s.inputs ?? []).map((i) => ({ id: i.id, system_id: s.id, data: i.data, from_system_id: i.fromSystemId, module_id: i.moduleId ?? null, from_module_id: i.fromModuleId ?? null, built: i.built !== false }))));

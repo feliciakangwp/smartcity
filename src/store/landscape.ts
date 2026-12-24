@@ -3,8 +3,8 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { Integration, LandscapeData, PlatformSettings, SimulationSettings, System, Zone } from '@/types/domain';
-import { withPolarisInterfaces } from '@/data/polarisInterfaces';
-import { createSeed, ECUSTOMS_ID, ECUSTOMS_MODULES, POLARIS_ID, POLARIS_MODULES, SEED_VERSION } from '@/data/seed';
+import { stampPolarisModulesBuilt, withPolarisInterfaces } from '@/data/polarisInterfaces';
+import { createSeed, externalZones, interfaceSystems, ECUSTOMS_ID, ECUSTOMS_MODULES, POLARIS_ID, POLARIS_MODULES, SEED_VERSION } from '@/data/seed';
 import { upgradeLandscape } from '@/data/upgrade';
 import { DEMO_STORAGE_KEY } from '@/lib/datasource';
 
@@ -131,6 +131,29 @@ export const useLandscape = create<LandscapeStore>()(
         // v9: POLARIS' modules, module flows and interfaces from its functional specification.
         // Added by id, so rows the user already has (or edited) are kept.
         if (version < 9 && state.systems) state.systems = withPolarisInterfaces(state.systems);
+        // v10: zones for external systems (other ministries/agencies, banks, AXS, ACCESS) on the
+        // outer plots, which are opened; their systems and DAGS; POLARIS' remaining interfaces; and
+        // which POLARIS modules are built. Records the user already has are kept.
+        if (version < 10 && state.systems && state.zones) {
+          const zones = state.zones;
+          const taken = new Set(zones.filter((z) => !z.archived).map((z) => z.plotId));
+          const plots = state.plots ?? createSeed().plots;
+          for (const z of externalZones()) {
+            if (zones.some((x) => x.id === z.id)) continue;
+            // The planned plot, or else any free plot, so a zone the user placed is never covered.
+            const plot = !taken.has(z.plotId) ? z.plotId : plots.find((p) => !taken.has(p.id))?.id;
+            if (!plot) continue;
+            taken.add(plot);
+            zones.push({ ...z, plotId: plot });
+          }
+          const ringOf = new Map(plots.map((p) => [p.id, p.ring]));
+          const ring = Math.max(0, ...zones.filter((z) => !z.archived).map((z) => ringOf.get(z.plotId) ?? 0));
+          if (state.platform) state.platform = { ...state.platform, mapRings: Math.max(state.platform.mapRings ?? 0, ring) };
+          const zoneIds = new Set(zones.map((z) => z.id));
+          const have = new Set(state.systems.map((s) => s.id));
+          state.systems = [...state.systems, ...interfaceSystems().filter((s) => !have.has(s.id) && zoneIds.has(s.zoneId))];
+          state.systems = withPolarisInterfaces(stampPolarisModulesBuilt(state.systems));
+        }
         return upgradeLandscape(state) as LandscapeStore;
       },
       partialize: (s) => {

@@ -1,9 +1,9 @@
 // POLARIS starting data, taken from the POLARIS living functional specification
 // ("System Architecture & Interfaces" and "Integration & Reconciliation Discovery").
-// Data passed between POLARIS modules is treated as built. Every interface with another
-// system is recorded on both systems (so the tally matches) and marked not built yet.
-// Spec entries whose other party is not on the map (MAS, DBS, UOB, AXS, ACCESS, AGD, MOF,
-// CES, DAGS, traders, "other systems") are not recorded.
+// Of POLARIS' modules, Debt Management and Fees & Maintenance are built; the others are not
+// yet, so data between modules counts as built only when both modules are. Every interface
+// with another system is recorded on both systems (so the tally matches) and marked not built
+// yet. CES is Customs eServices. Traders and "other systems" are not recorded.
 import type { DataInput, DataOutput, ModuleFlow, System, SystemModule } from '@/types/domain';
 import { ecustomsModuleId, uid } from './seed-ids';
 
@@ -16,10 +16,22 @@ const KIOSK = S(7);
 const CUSTOMS_SG = S(8);
 const C2IS = S(9);
 const ECUSTOMS = S(10);
+const CES = S(1); // Customs eServices
+const MAS = S(11);
+const AGD = S(12);
+const MOF = S(13);
+const DBS = S(14);
+const UOB = S(15);
+const AXS = S(16);
+const ACCESS = S(17);
+const DAGS = S(18);
 /** eCustoms' RGI module. */
 const RGI = ecustomsModuleId('RGI');
 
 const M = { debt: uid('e2', 1), fees: uid('e2', 2), billing: uid('e2', 3), payment: uid('e2', 4), recon: uid('e2', 5), dashboard: uid('e2', 6) };
+
+/** POLARIS modules that are built. */
+const BUILT_MODULES = new Set([M.debt, M.fees]);
 
 /** POLARIS modules and what each covers, used by Finance. */
 export const POLARIS_MODULES = (): SystemModule[] =>
@@ -32,9 +44,9 @@ export const POLARIS_MODULES = (): SystemModule[] =>
       [M.recon, 'Reconciliation', 'Payment interfaces and reconciliation. Discovery pending.'],
       [M.dashboard, 'Report Dashboard', 'Reporting. Discovery pending.'],
     ] as const
-  ).map(([id, name, description]) => ({ id, name, description, usingZoneIds: [FINANCE] }));
+  ).map(([id, name, description]) => ({ id, name, description, usingZoneIds: [FINANCE], built: BUILT_MODULES.has(id) }));
 
-/** Data passed between POLARIS modules (built). */
+/** Data passed between POLARIS modules. */
 export const POLARIS_MODULE_FLOWS = (): ModuleFlow[] =>
   (
     [
@@ -59,7 +71,7 @@ interface Interface {
   data: string;
 }
 
-/** Interfaces between POLARIS and other systems on the map (not built yet). */
+/** Interfaces between POLARIS and other systems (not built yet). New entries go at the end: the position is the row id. */
 const INTERFACES: Interface[] = [
   { from: ECUSTOMS, fromModule: RGI, to: POLARIS_ID, toModule: M.billing, data: 'Trader email address' },
   { from: CUSTOMS_SG, to: POLARIS_ID, toModule: M.recon, data: 'Already paid transaction details' },
@@ -71,7 +83,27 @@ const INTERFACES: Interface[] = [
   { from: POLARIS_ID, fromModule: M.recon, to: C2IS, data: 'Matched payment / settlement feedback' },
   { from: POLARIS_ID, fromModule: M.fees, to: TRADENET, data: 'Fee reference data' },
   { from: POLARIS_ID, fromModule: M.fees, to: CUSTOMS_SG, data: 'Fee reference data' },
+  { from: MAS, to: POLARIS_ID, toModule: M.fees, data: 'Exchange rates (XML import used for population and testing until the interface is available)' },
+  { from: POLARIS_ID, fromModule: M.debt, to: MOF, data: 'CFR reports via Finance (transmission unconfirmed)' },
+  { from: DBS, to: POLARIS_ID, toModule: M.recon, data: 'Collection results / bank statement' },
+  { from: UOB, to: POLARIS_ID, toModule: M.recon, data: 'Collection results / bank statement' },
+  { from: AXS, to: POLARIS_ID, toModule: M.recon, data: 'Payment information' },
+  { from: ACCESS, to: POLARIS_ID, toModule: M.payment, data: 'Duty/GST payment instruction' },
+  { from: POLARIS_ID, fromModule: M.payment, to: DBS, data: 'Batch payment instructions (conditional on IBG decision)' },
+  { from: POLARIS_ID, fromModule: M.recon, to: AGD, data: 'Accounting journals and collector statement for posting (proposed direction)' },
+  { from: AGD, to: POLARIS_ID, toModule: M.recon, data: 'Approved refund payment voucher (proposed direction)' },
+  { from: CES, to: POLARIS_ID, toModule: M.recon, data: 'Already paid transaction details' },
+  { from: POLARIS_ID, fromModule: M.fees, to: CES, data: 'Fee reference data' },
+  { from: DAGS, to: POLARIS_ID, toModule: M.recon, data: 'Default payments for DA grading (receiving module to verify)' },
 ];
+
+/** Marks which of POLARIS' spec modules are built (Debt Management, Fees & Maintenance) and which are not yet. */
+export function stampPolarisModulesBuilt(systems: System[]): System[] {
+  const spec = new Set(Object.values(M));
+  return systems.map((s) =>
+    s.id === POLARIS_ID ? { ...s, modules: (s.modules ?? []).map((m) => (spec.has(m.id) ? { ...m, built: BUILT_MODULES.has(m.id) } : m)) } : s,
+  );
+}
 
 /**
  * Adds POLARIS' modules, module flows and interfaces to the given systems. Rows are added

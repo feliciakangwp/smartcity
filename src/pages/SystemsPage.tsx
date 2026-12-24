@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertTriangle, MapPin, Pencil, Plus, Search } from 'lucide-react';
 import { useLandscape } from '@/store/landscape';
-import { activeSystems, activeZones, isShared, matchesFilter, owningDivision, usingDivisions, type SystemFilter } from '@/lib/metrics';
+import { activeSystems, activeZones, isExternal, isShared, matchesFilter, owningDivision, usingDivisions, type SystemFilter } from '@/lib/metrics';
 import { buildState, isDeveloping } from '@/lib/systemAge';
 import { brokenLinks, dataFlowPairs } from '@/lib/dataFlows';
 import { SYSTEM_CATEGORIES, SYSTEM_STATUSES, type System } from '@/types/domain';
@@ -56,14 +56,15 @@ export default function SystemsPage() {
       .sort((a, b) => (zoneById.get(a.zoneId)?.sortOrder ?? 0) - (zoneById.get(b.zoneId)?.sortOrder ?? 0) || a.acronym.localeCompare(b.acronym));
   }, [systems, q, zone, category, status, usage, zonesAll, zoneById]);
 
-  const developed = rows.filter((s) => !isDeveloping(s));
-  const developing = rows.filter((s) => isDeveloping(s));
+  const external = rows.filter((s) => isExternal(s, zonesAll));
+  const developed = rows.filter((s) => !isDeveloping(s) && !isExternal(s, zonesAll));
+  const developing = rows.filter((s) => isDeveloping(s) && !isExternal(s, zonesAll));
 
-  const table = (list: System[], kind: 'developed' | 'developing') => (
+  const table = (list: System[], kind: 'developed' | 'developing' | 'external') => (
     <div className="overflow-x-auto rounded-[10px] border border-ink-200 bg-surface">
       {list.length === 0 ? (
         <div className="p-4">
-          <Empty>{kind === 'developed' ? 'No fully developed systems match these filters.' : 'No systems in development match these filters.'}</Empty>
+          <Empty>{kind === 'developed' ? 'No fully developed systems match these filters.' : kind === 'external' ? 'No external systems match these filters.' : 'No systems in development match these filters.'}</Empty>
         </div>
       ) : (
         <table className="w-full min-w-[980px] text-sm">
@@ -138,7 +139,7 @@ export default function SystemsPage() {
                   </td>
                   <td className="px-4 py-2.5 text-xs text-ink-700">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      {owningDivision(s, zonesAll) ? zoneById.get(owningDivision(s, zonesAll)!)?.name : <Chip>Unassigned</Chip>}
+                      {owningDivision(s, zonesAll) ? zoneById.get(owningDivision(s, zonesAll)!)?.name : isExternal(s, zonesAll) ? <Chip color="#64748b">External</Chip> : <Chip>Unassigned</Chip>}
                       <span className="text-ink-300">·</span>
                       <span className="num">{usingDivisions(s, zonesAll).length} using</span>
                       {isShared(s, zonesAll) && <Chip color="#0d9488">Shared</Chip>}
@@ -190,7 +191,7 @@ export default function SystemsPage() {
             <div className="eyebrow">Systems</div>
             <h1 className="mt-1 text-3xl font-bold text-heading">All systems</h1>
             <p className="mt-1 text-sm text-ink-700">
-              {systems.length} systems across {zones.length} zones: {systems.filter((s) => !isDeveloping(s)).length} fully developed, {systems.filter(isDeveloping).length} still developing. Select a system to see and edit its details.
+              {systems.length} systems across {zones.length} zones: {systems.filter((s) => !isDeveloping(s) && !isExternal(s, zonesAll)).length} fully developed, {systems.filter((s) => isDeveloping(s) && !isExternal(s, zonesAll)).length} still developing, {systems.filter((s) => isExternal(s, zonesAll)).length} external. Select a system to see and edit its details.
             </p>
           </div>
           <Button variant="primary" icon={Plus} onClick={() => setParams({ new: '1' })} disabled={!zones.length}>
@@ -255,6 +256,15 @@ export default function SystemsPage() {
           </h2>
           {table(developing, 'developing')}
         </section>
+        {(external.length > 0 || zonesAll.some((z) => z.kind === 'external' && !z.archived)) && (
+          <section className="mt-8" aria-labelledby="grp-external">
+            <h2 id="grp-external" className="mb-2 flex items-baseline gap-2 text-lg font-bold text-heading">
+              External systems <span className="num text-sm font-semibold text-ink-500">{external.length}</span>
+            </h2>
+            <p className="mb-2 text-xs text-ink-500">Systems of other ministries and agencies, banks and service providers that exchange data with the agency’s systems.</p>
+            {table(external, 'external')}
+          </section>
+        )}
       </div>
 
       {open && (
@@ -329,7 +339,7 @@ function SystemDetail({
       <dl className="grid gap-3 sm:grid-cols-3">
         {fact('Project / Product Team', system.productTeam)}
         {fact('Display zone', zoneById.get(system.zoneId)?.name)}
-        {fact('Owning division', owner ? zoneById.get(owner)?.name : 'Unassigned')}
+        {fact('Owning division', owner ? zoneById.get(owner)?.name : isExternal(system, zones) ? 'External (outside the agency)' : 'Unassigned')}
         {fact('System owner', system.owner)}
         {fact('Technology', system.techStack)}
         {fact('Using divisions', usingDivisions(system, zones).map((id) => zoneById.get(id)?.name).join(', '))}
@@ -338,7 +348,7 @@ function SystemDetail({
         <h3 className="mb-2 text-sm font-semibold">Age and lifecycle</h3>
         <BuildSummary system={system} />
       </section>
-      <ModuleList system={system} />
+      <ModuleList system={system} systems={systems} />
       <DataFlowList system={system} systems={systems} onSelect={onSelect} />
       <div className="flex justify-end gap-2 border-t border-ink-200 pt-4">
         <Button variant="ghost" icon={MapPin} onClick={onShow}>

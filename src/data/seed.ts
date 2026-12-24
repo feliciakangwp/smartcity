@@ -4,7 +4,7 @@
 import type { LandscapeData, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
 import { DEFAULT_PLOTS } from './layout';
 
-export const SEED_VERSION = 9;
+export const SEED_VERSION = 10;
 const STAMP = '2026-10-25T09:00:00.000Z';
 const audit = { createdAt: STAMP, updatedAt: STAMP, archived: false };
 
@@ -28,6 +28,14 @@ const zone = (n: number, name: string, description: string, color: string, theme
 export const sharedHubZone = (): Zone =>
   zone(7, 'Shared Services Hub', 'Shared centre beside the Trade zone for systems used across divisions, such as eCustoms.', '#0d9488', 'shared', 'Shared Centre', 6, 'shared');
 
+/** Zones for systems outside the agency, on the outer plots of the map (ring 1). */
+export const externalZones = (): Zone[] => [
+  zone(8, 'Other Ministry / Agency', 'Systems of other ministries and agencies (MAS, AGD, MOF).', '#64748b', 'generic', 'Ang Mo Kio', 7, 'external'),
+  zone(9, 'Banks', 'Banking systems (DBS, UOB).', '#a16207', 'finance', 'Sembawang', 8, 'external'),
+  zone(10, 'AXS', 'AXS payment network.', '#db2777', 'generic', 'Jurong West', 9, 'external'),
+  zone(11, 'ACCESS', 'ACCESS (duty/GST payment instructions).', '#0891b2', 'integration', 'Pasir Ris', 10, 'external'),
+];
+
 const zones: Zone[] = [
   zone(1, 'Trade Gateway', 'Trade-facing systems for declarations and permits.', '#2f7fe0', 'trade', 'Bukit Timah', 1),
   zone(2, 'Compliance Centre', 'Compliance and risk systems.', '#7c5ce0', 'compliance', 'Pioneer West', 2),
@@ -35,6 +43,7 @@ const zones: Zone[] = [
   zone(4, 'Finance Treasury', 'Revenue and finance systems.', '#23a35a', 'finance', 'Marina', 4),
   zone(5, 'Traveller Checkpoint', 'Traveller declarations and GST payments at Changi.', '#e9b414', 'traveller', 'Changi', 5),
   sharedHubZone(),
+  ...externalZones(),
 ];
 
 const YEAR_NOTE = 'Year originated is a placeholder until confirmed.';
@@ -67,6 +76,27 @@ export const ECUSTOMS_ID = S(10);
 
 /** eCustoms' 12 modules, in alphabetical order. Which divisions use each one is not recorded yet. */
 export const ECUSTOMS_MODULES = (): SystemModule[] => ECUSTOMS_MODULE_NAMES.map((name, i) => ({ id: uid('e1', i + 1), name, usingZoneIds: [] }));
+
+const EXTERNAL_NOTE = 'External system, outside the agency. Recorded for the interfaces with POLARIS.';
+const external = (n: number, zoneN: number, acronym: string, name: string, purpose: string): System => ({
+  id: S(n), name, acronym, description: EXTERNAL_NOTE, zoneId: Z(zoneN), owningZoneId: null, usingZoneIds: [], businessPurpose: purpose,
+  category: 'External System', status: 'Live', criticality: 'Medium', docs: [], ...audit,
+});
+
+/** Systems added with the POLARIS interfaces: external parties, and DAGS in the Trade zone. Years are not recorded. */
+export const interfaceSystems = (): System[] => [
+  external(11, 8, 'MAS', 'Monetary Authority of Singapore', 'Exchange rates.'),
+  external(12, 8, 'AGD', "Accountant-General's Department", 'Accounting journals, collector statements and approved refund payment vouchers.'),
+  external(13, 8, 'MOF', 'Ministry of Finance', 'Receives CFR reports via Finance.'),
+  external(14, 9, 'DBS', 'DBS Bank', 'Payment instructions (conditional), collection results and bank statements.'),
+  external(15, 9, 'UOB', 'United Overseas Bank', 'Payment matching and collection information.'),
+  external(16, 10, 'AXS', 'AXS', 'Payment information.'),
+  external(17, 11, 'ACCESS', 'ACCESS', 'Duty/GST payment instructions.'),
+  {
+    id: S(18), name: 'DAGS', acronym: 'DAGS', description: 'Year originated is not recorded yet.', zoneId: Z(1), owningZoneId: Z(1), usingZoneIds: [Z(1)],
+    businessPurpose: 'Default payments for DA grading.', category: 'Other', status: 'Live', criticality: 'Medium', docs: [], ...audit,
+  },
+];
 
 const systems: System[] = withPolarisInterfaces([
   ...sysSeeds.map((s) => ({
@@ -105,6 +135,7 @@ const systems: System[] = withPolarisInterfaces([
     docs: [],
     ...audit,
   },
+  ...interfaceSystems(),
 ]);
 
 const ship = (n: number, name: string, portId: string, hullColor: string, bays: number, rows: number, tiers: number, unloadCount: number, loadCount: number, seaTime: number): ShipConfig => ({
@@ -136,6 +167,6 @@ export function createSeed(): LandscapeData {
       { id: uid('30', 4), name: 'PSA Berth 2', portId: 'queenstown', x: -22 },
     ],
     simulation: { ambientEnabled: true, defaultSpeed: 1 },
-    platform: { name: 'PORT NEXUS', tagline: 'Connecting Systems. Moving Information.', quality: 'auto', mapRings: 0 },
+    platform: { name: 'PORT NEXUS', tagline: 'Connecting Systems. Moving Information.', quality: 'auto', mapRings: 1 },
   });
 }

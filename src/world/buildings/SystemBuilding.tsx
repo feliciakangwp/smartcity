@@ -12,6 +12,7 @@ import { buildingMats, mat, tint, type BuildingMats, type Tone } from '../materi
 import { Label } from '../Label';
 import { Archetype, archetypeHeight, B, Cyl } from './archetypes';
 import { ModuleCouriers, podAngle } from './ModuleCouriers';
+import { moduleNeeds } from '@/lib/dataFlows';
 
 interface Props {
   placement: SystemPlacement;
@@ -26,9 +27,13 @@ const BASE_Y = LAND_Y + 0.25;
 export const SystemBuilding = memo(function SystemBuilding({ placement, accent, tone, showLabel }: Props) {
   const { system, x, z, footprint: f } = placement;
   const state = buildState(system);
-  const hasModules = (system.modules?.length ?? 0) > 0;
+  const modules = system.modules ?? [];
+  const hasModules = modules.length > 0;
+  // A system still in development whose modules are partly built shows its built modules
+  // as finished pods, around a core and pods still to be built.
+  const partial = state.developing && modules.some((mod) => mod.built !== false) && modules.some((mod) => mod.built === false);
   const height = hasModules ? f * 0.75 : archetypeHeight(system.category, f);
-  const clipY = state.developing && state.progress > 10 ? BASE_Y + height * (state.progress / 100) : undefined;
+  const clipY = state.developing && state.progress > 10 && !partial ? BASE_Y + height * (state.progress / 100) : undefined;
   const m = useMemo(() => buildingMats(accent, tone, state.look, clipY), [accent, tone, state.look, clipY]);
   const select = useWorld((s) => s.select);
   const setHovered = useWorld((s) => s.setHovered);
@@ -53,14 +58,14 @@ export const SystemBuilding = memo(function SystemBuilding({ placement, accent, 
     },
   };
 
-  const site = state.developing && state.progress <= 10;
+  const site = state.developing && state.progress <= 10 && !partial;
   return (
     <group position={[x, BASE_Y, z]} {...handlers}>
       <B s={[f * 1.12, 0.18, f * 1.12]} p={[0, 0.09, 0]} m={mat(site ? '#a88a64' : tint(accent, '#e9edf1', 0.82), { opacity: tone === 'dim' ? 0.4 : undefined })} />
       {site ? (
         <ConstructionSite f={f} progress={state.progress} accent={accent} dim={tone === 'dim'} />
       ) : hasModules ? (
-        <ModuleCampus system={system} f={f} m={m} accent={accent} />
+        <ModuleCampus system={system} f={f} m={m} accent={accent} coreBuilt={!partial} />
       ) : (
         <Archetype category={system.category} f={f} m={m} />
       )}
@@ -212,8 +217,12 @@ function ModernTrim({ f, h, accent, dim }: { f: number; h: number; accent: strin
   );
 }
 
+const GHOST = mat('#9fd3ea', { opacity: 0.2 });
+const GROUND_WORK = mat('#9c9c95');
+const BARRIER = mat('#e08a2e');
+
 /** A system split into modules: one central core with a pod per module. Click a pod to see who uses it. */
-function ModuleCampus({ system, f, m, accent }: { system: SystemPlacement['system']; f: number; m: BuildingMats; accent: string }) {
+function ModuleCampus({ system, f, m, accent, coreBuilt }: { system: SystemPlacement['system']; f: number; m: BuildingMats; accent: string; coreBuilt: boolean }) {
   const systemId = system.id;
   const modules = system.modules ?? [];
   const selectModule = useWorld((s) => s.selectModule);
@@ -223,15 +232,27 @@ function ModuleCampus({ system, f, m, accent }: { system: SystemPlacement['syste
   const n = modules.length;
   return (
     <group>
-      <Cyl r={f * 0.17} h={coreH} p={[0, coreH / 2, 0]} m={m.glass} />
-      <Cyl r={f * 0.19} h={0.5} p={[0, coreH * 0.5, 0]} m={m.accent} />
-      <Cyl r={f * 0.2} h={0.7} p={[0, coreH, 0]} m={m.accent} />
+      {coreBuilt ? (
+        <>
+          <Cyl r={f * 0.17} h={coreH} p={[0, coreH / 2, 0]} m={m.glass} />
+          <Cyl r={f * 0.19} h={0.5} p={[0, coreH * 0.5, 0]} m={m.accent} />
+          <Cyl r={f * 0.2} h={0.7} p={[0, coreH, 0]} m={m.accent} />
+        </>
+      ) : (
+        // The rest of the system is still being built: a ghost of the core over its foundation.
+        <>
+          <Cyl r={f * 0.2} h={0.5} p={[0, 0.5, 0]} m={GROUND_WORK} />
+          <Cyl r={f * 0.17} h={coreH} p={[0, coreH / 2, 0]} m={GHOST} />
+        </>
+      )}
       <Cyl r={f * 0.27} h={0.25} p={[0, 0.12, 0]} m={m.roof} />
       {modules.map((mod, i) => {
         const a = podAngle(i, n);
         const r = f * 0.4;
         const active = selectedSystem === systemId && selectedModuleId === mod.id;
         const ph = f * (0.14 + (i % 3) * 0.03);
+        const built = mod.built !== false;
+        const needs = built ? moduleNeeds(system, [], mod.id).length : 0;
         return (
           <group
             key={mod.id}
@@ -242,10 +263,33 @@ function ModuleCampus({ system, f, m, accent }: { system: SystemPlacement['syste
               selectModule(systemId, active ? null : mod.id);
             }}
           >
-            <B s={[f * 0.12, ph, f * 0.12]} p={[0, ph / 2, 0]} m={m.wall()} />
-            <B s={[f * 0.125, 0.3, f * 0.125]} p={[0, ph, 0]} m={active ? mat(accent, { emissive: accent, emissiveIntensity: 1 }) : m.accent} />
-            <B s={[f * 0.2, 0.15, 0.5]} p={[-f * 0.13, 0.6, 0]} m={m.steel} />
-            <Label position={[0, ph + 2, 0]} text={mod.name.length > 18 ? `${mod.name.slice(0, 17)}…` : mod.name} border={accent} height={active ? 0.028 : 0.02} maxDistance={active ? Infinity : 160} />
+            {built ? (
+              <>
+                <B s={[f * 0.12, ph, f * 0.12]} p={[0, ph / 2, 0]} m={m.wall()} />
+                <B s={[f * 0.125, 0.3, f * 0.125]} p={[0, ph, 0]} m={active ? mat(accent, { emissive: accent, emissiveIntensity: 1 }) : m.accent} />
+                <B s={[f * 0.2, 0.15, 0.5]} p={[-f * 0.13, 0.6, 0]} m={m.steel} />
+              </>
+            ) : (
+              // Not built yet: a slab, a ghost of the pod and a safety barrier.
+              <>
+                <B s={[f * 0.13, 0.3, f * 0.13]} p={[0, 0.15, 0]} m={GROUND_WORK} />
+                <B s={[f * 0.12, ph, f * 0.12]} p={[0, ph / 2, 0]} m={active ? mat(accent, { opacity: 0.4 }) : GHOST} />
+                {[-1, 1].map((k) => (
+                  <group key={k}>
+                    <B s={[f * 0.15, 0.1, 0.08]} p={[0, 0.8, (k * f * 0.075)]} m={BARRIER} />
+                    <B s={[0.08, 0.1, f * 0.15]} p={[k * f * 0.075, 0.8, 0]} m={BARRIER} />
+                  </group>
+                ))}
+              </>
+            )}
+            <Label
+              position={[0, ph + 2, 0]}
+              text={mod.name.length > 18 ? `${mod.name.slice(0, 17)}…` : mod.name}
+              sub={built ? (needs ? `Built · needs ${needs} input${needs === 1 ? '' : 's'}` : undefined) : 'Not built yet'}
+              border={accent}
+              height={active ? 0.028 : 0.02}
+              maxDistance={active ? Infinity : 160}
+            />
           </group>
         );
       })}

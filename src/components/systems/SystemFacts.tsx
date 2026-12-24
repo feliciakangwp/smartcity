@@ -3,7 +3,7 @@
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { LEGACY_AGE_YEARS, type System } from '@/types/domain';
 import { ageBaseYear, buildState } from '@/lib/systemAge';
-import { brokenReason, dataFlowPairs, flowsFor, moduleFlowPairs, moduleName, type DataFlowPair } from '@/lib/dataFlows';
+import { brokenReason, dataFlowPairs, flowsFor, moduleFlowPairs, moduleName, moduleNeeds, type DataFlowPair } from '@/lib/dataFlows';
 import { Chip } from '@/components/ui';
 
 export function BuildSummary({ system }: { system: System }) {
@@ -153,8 +153,49 @@ export function DataFlowList({
   );
 }
 
+const NOT_BUILT_TAG = 'whitespace-nowrap rounded bg-amber-100 px-1.5 py-px text-[11px] font-semibold text-amber-800';
+
+/** Whether a module is built and, for a built module, the data it needs that is not available yet. */
+export function ModuleBuildNote({ system, systems, moduleId }: { system: System; systems: System[]; moduleId: string }) {
+  const mod = system.modules?.find((m) => m.id === moduleId);
+  if (!mod) return null;
+  if (mod.built === false) return <span className={`self-start ${NOT_BUILT_TAG}`}>Not built yet</span>;
+  const needs = moduleNeeds(system, systems, moduleId);
+  // Only modules of systems with some module not built are tagged as built, to keep complete systems quiet.
+  const mixed = system.modules!.some((m) => m.built === false);
+  if (!mixed && !needs.length) return null;
+  return (
+    <span className="flex flex-col gap-0.5 text-xs">
+      <span className="self-start whitespace-nowrap rounded bg-emerald-100 px-1.5 py-px text-[11px] font-semibold text-emerald-800">Built</span>
+      {needs.length > 0 && (
+        <>
+          <span className="font-semibold text-amber-800">Needs data not available yet ({needs.length}):</span>
+          <ul className="list-disc pl-4 text-ink-700">
+            {needs.map((n, k) => (
+              <li key={k}>
+                {n.data} <span className="text-ink-500">from {n.from}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </span>
+  );
+}
+
 /** The system's modules: what each does, and the data passed between them. */
-export function ModuleList({ system, selectedId, onSelect }: { system: System; selectedId?: string | null; onSelect?: (moduleId: string | null) => void }) {
+export function ModuleList({
+  system,
+  systems = [system],
+  selectedId,
+  onSelect,
+}: {
+  system: System;
+  /** Active systems, to name where needed data comes from. */
+  systems?: System[];
+  selectedId?: string | null;
+  onSelect?: (moduleId: string | null) => void;
+}) {
   const modules = system.modules ?? [];
   if (!modules.length) return null;
   const flows = moduleFlowPairs(system);
@@ -178,6 +219,7 @@ export function ModuleList({ system, selectedId, onSelect }: { system: System; s
               >
                 <span className="font-medium">{m.name}</span>
                 {m.description && <span className="text-xs text-ink-700">{m.description}</span>}
+                <ModuleBuildNote system={system} systems={systems} moduleId={m.id} />
                 {(sends > 0 || gets > 0) && (
                   <span className="text-xs text-ink-500">
                     Sends {sends} · receives {gets}
@@ -195,6 +237,7 @@ export function ModuleList({ system, selectedId, onSelect }: { system: System; s
             {flows.map((f) => (
               <li key={`${f.fromModuleId}>${f.toModuleId}`}>
                 <span className="font-medium">{f.data.join(', ')}</span>
+                {!f.built && <span className={`ml-1.5 ${NOT_BUILT_TAG}`}>Not built yet</span>}
                 <span className="block text-xs text-ink-500">
                   {name(f.fromModuleId)} → {name(f.toModuleId)}
                 </span>

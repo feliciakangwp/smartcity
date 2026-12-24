@@ -19,8 +19,11 @@ export type ZoneTheme =
   | 'shared'
   | 'generic';
 
-/** A division owns and uses systems; a shared zone only displays cross-division systems. */
-export type ZoneKind = 'division' | 'shared';
+/**
+ * A division owns and uses systems; a shared zone only displays cross-division systems;
+ * an external zone holds systems of other agencies, banks and service providers.
+ */
+export type ZoneKind = 'division' | 'shared' | 'external';
 
 export interface ZonePlot {
   id: ID;
@@ -75,6 +78,8 @@ export interface SystemModule {
   /** What the module does (optional). */
   description?: string;
   usingZoneIds: ID[];
+  /** False while the module is not built yet. Omitted means built. */
+  built?: boolean;
 }
 
 /** Data passed from one module to another inside the same system. */

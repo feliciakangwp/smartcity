@@ -306,7 +306,7 @@ function OwnershipFields({
             {zones.map((z) => (
               <option key={z.id} value={z.id}>
                 {z.name}
-                {z.kind === 'shared' ? ' (shared)' : ''}
+                {z.kind === 'shared' ? ' (shared)' : z.kind === 'external' ? ' (external)' : ''}
                 {z.id === v.owningZoneId ? ' (owner)' : ''}
               </option>
             ))}
@@ -398,6 +398,15 @@ function ModulesEditor({ v, setV, divisions }: { v: NewSystem; setV: React.Dispa
             onChange={(e) => update(modules.map((x) => (x.id === m.id ? { ...x, description: e.target.value } : x)))}
             aria-label={`Module ${i + 1} description`}
           />
+          <label className="flex items-center gap-2 text-xs text-ink-700">
+            <input
+              id={`mod-built-${i}`}
+              type="checkbox"
+              checked={m.built !== false}
+              onChange={(e) => update(modules.map((x) => (x.id === m.id ? { ...x, built: e.target.checked } : x)))}
+            />
+            Module is built
+          </label>
           <div className="flex flex-wrap gap-1">
             {divisions.map((z) => {
               const on = m.usingZoneIds.includes(z.id);

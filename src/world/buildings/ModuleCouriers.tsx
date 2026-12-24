@@ -56,7 +56,8 @@ function at(p: Path, dist: number, reverse: boolean, out: { x: number; z: number
 
 export function ModuleCouriers({ system, f, accent }: { system: System; f: number; accent: string }) {
   const modules = system.modules ?? [];
-  const pairs = useMemo(() => moduleFlowPairs(system), [system]);
+  // Only data between two built modules is carried; the rest waits for its modules to be built.
+  const pairs = useMemo(() => moduleFlowPairs(system).filter((p) => p.built), [system]);
   if (!pairs.length) return null;
   const index = new Map(modules.map((m, i) => [m.id, i]));
   return (

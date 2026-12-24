@@ -8,7 +8,7 @@ import { activeIntegrations, activeSystems, integrationsFor, isShared, owningDiv
 import { DATA_TYPE_COLORS, type Integration } from '@/types/domain';
 import { SHIP_STATES } from '@/sim/maritime';
 import { currentSim } from '@/world/maritime/SimContext';
-import { BuildSummary, DataFlowList } from '@/components/systems/SystemFacts';
+import { BuildSummary, DataFlowList, ModuleBuildNote } from '@/components/systems/SystemFacts';
 import { moduleFlowPairs, moduleName } from '@/lib/dataFlows';
 import { Button, Chip, StatusChip, ZoneSwatch, cx } from '@/components/ui';
 
@@ -48,6 +48,7 @@ function ZoneDetails({ id }: { id: string }) {
         <h2 className="mt-1 text-xl font-bold text-heading">{zone.name}</h2>
         <p className="mt-1 text-sm text-ink-700">{zone.description}</p>
         {zone.kind === 'shared' && <p className="mt-2"><Chip color={zone.color}>Shared services zone · not a division</Chip></p>}
+        {zone.kind === 'external' && <p className="mt-2"><Chip color={zone.color}>External · outside the agency</Chip></p>}
       </div>
       <div>
         <div className="mb-2 flex items-center justify-between">
@@ -204,6 +205,7 @@ function SystemDetails({ id }: { id: string }) {
                   >
                     <span className="font-medium">{m.name}</span>
                     {m.description && <span className="text-xs text-ink-700">{m.description}</span>}
+                    <ModuleBuildNote system={system} systems={live} moduleId={m.id} />
                     <span className="flex flex-wrap gap-1">{usingDivisions(system, zones, m.id).map(zoneChip)}</span>
                   </button>
                 </li>
@@ -217,6 +219,7 @@ function SystemDetails({ id }: { id: string }) {
                 {moduleFlowPairs(system).map((f) => (
                   <li key={`${f.fromModuleId}>${f.toModuleId}`}>
                     <span className="font-medium">{f.data.join(', ')}</span>
+                    {!f.built && <span className="ml-1.5 whitespace-nowrap rounded bg-amber-100 px-1.5 py-px text-[11px] font-semibold text-amber-800">Not built yet</span>}
                     <span className="block text-xs text-ink-500">
                       {moduleName(system, f.fromModuleId)} → {moduleName(system, f.toModuleId)}
                     </span>
@@ -230,7 +233,7 @@ function SystemDetails({ id }: { id: string }) {
       <section className="flex flex-col gap-2 rounded-md border border-ink-200 bg-harbor-50/60 p-3" aria-label="Ownership and usage">
         <h3 className="text-sm font-semibold">Ownership and usage</h3>
         <dl className="grid grid-cols-[104px_1fr] items-start gap-x-3 gap-y-2 text-sm">
-          <Row label="Owning division">{ownerId ? zoneChip(ownerId) : <Chip>Unassigned</Chip>}</Row>
+          <Row label="Owning division">{ownerId ? zoneChip(ownerId) : zone?.kind === 'external' ? <Chip color="#64748b">External</Chip> : <Chip>Unassigned</Chip>}</Row>
           <Row label="Display zone">{zoneChip(system.zoneId)}</Row>
           <Row label={`Using divisions (${users.length})`}>
             {users.length ? <span className="flex flex-wrap gap-1">{users.map(zoneChip)}</span> : <span className="text-ink-500">None recorded</span>}

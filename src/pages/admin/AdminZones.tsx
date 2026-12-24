@@ -97,6 +97,7 @@ export default function AdminZones() {
                       <ZoneSwatch color={z.color} />
                       <span className="font-semibold">{z.name}</span>
                       {z.kind === 'shared' && <Chip color={z.color}>Shared services</Chip>}
+                    {z.kind === 'external' && <Chip color={z.color}>External</Chip>}
                       {z.archived && <Chip>Archived</Chip>}
                     </div>
                     <div className="max-w-[360px] truncate text-xs text-ink-500">{z.description}</div>
@@ -239,12 +240,14 @@ function ZoneForm({ zone, onSave, onCancel }: { zone: Zone | null; onSave: (z: N
         <span className="label">Size within plot: {Math.round(v.scale * 100)}%</span>
         <input id="zone-scale" type="range" min={0.6} max={1} step={0.05} value={v.scale} onChange={(e) => setV({ ...v, scale: Number(e.target.value) })} className="accent-navy-800" />
       </label>
-      <label className="flex items-start gap-2 text-sm">
-        <input id="zone-kind" type="checkbox" checked={v.kind === 'shared'} onChange={(e) => setV({ ...v, kind: e.target.checked ? 'shared' : 'division' })} className="mt-0.5 h-4 w-4 accent-navy-800" />
-        <span>
-          Shared services zone
-          <span className="block text-xs text-ink-500">Displays cross-division systems. It is not a division, so it cannot own or use systems.</span>
-        </span>
+      <label className="flex flex-col gap-1">
+        <span className="label">Kind of zone</span>
+        <select id="zone-kind" className="input" value={v.kind} onChange={(e) => setV({ ...v, kind: e.target.value as Zone['kind'] })}>
+          <option value="division">Division (owns and uses systems)</option>
+          <option value="shared">Shared services (displays cross-division systems)</option>
+          <option value="external">External (other ministries, agencies, banks and providers)</option>
+        </select>
+        <span className="text-xs text-ink-500">Only divisions can own or use systems.</span>
       </label>
       <label className="inline-flex items-center gap-2 text-sm">
         <input id="zone-visible" type="checkbox" checked={v.visible} onChange={(e) => setV({ ...v, visible: e.target.checked })} className="h-4 w-4 accent-navy-800" />
