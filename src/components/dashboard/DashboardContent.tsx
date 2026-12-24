@@ -208,7 +208,7 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
     m.size ? (
       <ul className="flex flex-col gap-1.5">
         {[...m.entries()]
-          .sort((a, b) => a[1].depth - b[1].depth || Number(b[1].built) - Number(a[1].built) || (byId.get(a[0])?.acronym ?? '').localeCompare(byId.get(b[0])?.acronym ?? ''))
+          .sort((a, b) => Number(b[1].built) - Number(a[1].built) || (byId.get(a[0])?.acronym ?? '').localeCompare(byId.get(b[0])?.acronym ?? ''))
           .map(([id, e]) => {
             const sys = byId.get(id);
             if (!sys) return null;
@@ -225,7 +225,6 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5 text-xs">
                     {!e.built && <span className="rounded bg-amber-100 px-1.5 py-px font-semibold text-amber-800">Not built yet</span>}
-                    <span className="text-ink-500">{e.depth === 1 ? 'direct' : `${e.depth} hops`}</span>
                   </span>
                 </span>
                 {e.data.length > 0 && (
@@ -244,7 +243,7 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
   const cardTitle = (label: string, m: Map<string, ImpactEntry>) => `${label} (${m.size}${notBuiltCount(m) ? `, ${notBuiltCount(m)} not built yet` : ''})`;
 
   return (
-    <Section title="Architecture impact" note="Upstream systems feed the selected system; downstream systems depend on its output, directly or through other systems. Taken from integrations and from the input / output data recorded on systems. Dependencies whose interface is not built yet are listed with a dashed amber outline.">
+    <Section title="Architecture impact" note="Direct dependencies only. Upstream systems send data to the selected system; downstream systems receive data from it. Taken from integrations and from the input / output data recorded on systems. Dependencies whose interface is not built yet have a dashed amber outline.">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-[260px] flex-col gap-1">
           <span className="label">System</span>

@@ -137,11 +137,9 @@ export const STATUS_COLORS: Record<string, string> = {
 };
 
 export interface ImpactEntry {
-  /** 1 = direct; more = reached through other systems. */
-  depth: number;
-  /** True when some chain to this system is built end to end. */
+  /** True when some link between the two systems is built. */
   built: boolean;
-  /** For direct dependencies: the data exchanged (data flows and integration names). */
+  /** The data exchanged (data flows and integration names). */
   data: string[];
 }
 
@@ -153,9 +151,9 @@ interface Dependency {
 }
 
 /**
- * Upstream = everything that feeds this system; downstream = everything it feeds (transitively).
- * Dependencies come from integrations and from the input / output data on systems. A data flow
- * whose interface is not built yet, or a planned integration, still counts, marked not built.
+ * Direct dependencies only. Upstream = systems that feed this system; downstream = systems it
+ * feeds. Taken from integrations and from the input / output data on systems. A data flow whose
+ * interface is not built yet, or a planned integration, still counts, marked not built.
  */
 export function impactOf(systemId: string, integrations: Integration[], systems: System[] = []): { upstream: Map<string, ImpactEntry>; downstream: Map<string, ImpactEntry> } {
   const deps: Dependency[] = [];
@@ -166,33 +164,13 @@ export function impactOf(systemId: string, integrations: Integration[], systems:
   }
   for (const p of dataFlowPairs(systems)) deps.push({ from: p.fromId, to: p.toId, built: p.built, data: [...new Set(p.inputs.length ? p.inputs : p.outputs)] });
 
-  const walk = (dir: 'up' | 'down', builtOnly: boolean) => {
-    const seen = new Map<string, number>();
-    let frontier = [systemId];
-    let depth = 0;
-    while (frontier.length) {
-      depth++;
-      const next: string[] = [];
-      for (const id of frontier)
-        for (const d of deps) {
-          if (builtOnly && !d.built) continue;
-          const hit = dir === 'down' ? (d.from === id ? d.to : null) : d.to === id ? d.from : null;
-          if (hit && hit !== systemId && !seen.has(hit)) {
-            seen.set(hit, depth);
-            next.push(hit);
-          }
-        }
-      frontier = next;
-    }
-    return seen;
-  };
   const result = (dir: 'up' | 'down') => {
-    const all = walk(dir, false);
-    const built = walk(dir, true);
     const out = new Map<string, ImpactEntry>();
-    for (const [id, depth] of all) {
-      const direct = deps.filter((d) => (dir === 'up' ? d.from === id && d.to === systemId : d.from === systemId && d.to === id));
-      out.set(id, { depth, built: built.has(id), data: [...new Set(direct.flatMap((d) => d.data))] });
+    for (const d of deps) {
+      const other = dir === 'up' ? (d.to === systemId ? d.from : null) : d.from === systemId ? d.to : null;
+      if (!other || other === systemId) continue;
+      const e = out.get(other) ?? { built: false, data: [] };
+      out.set(other, { built: e.built || d.built, data: [...new Set([...e.data, ...d.data])] });
     }
     return out;
   };
