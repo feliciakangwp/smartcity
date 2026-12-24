@@ -84,6 +84,7 @@ export function DataFlowList({
   const byId = new Map(systems.map((s) => [s.id, s]));
   const name = (id: string) => byId.get(id)?.acronym ?? 'Unknown';
   const broken = [...incoming, ...outgoing].filter((p) => p.status !== 'ok').length;
+  const notBuilt = [...incoming, ...outgoing].filter((p) => !p.built).length;
 
   const item = (p: DataFlowPair, dir: 'in' | 'out') => {
     const other = dir === 'in' ? p.fromId : p.toId;
@@ -93,8 +94,8 @@ export function DataFlowList({
     const toSys = byId.get(p.toId);
     const rows =
       (dir === 'in' && p.inputRows.length) || (dir === 'out' && !p.outputRows.length)
-        ? p.inputRows.map((r) => ({ data: r.data, fromMod: moduleName(fromSys, r.fromModuleId), toMod: moduleName(toSys, r.moduleId) }))
-        : p.outputRows.map((r) => ({ data: r.data, fromMod: moduleName(fromSys, r.moduleId), toMod: moduleName(toSys, r.toModuleId) }));
+        ? p.inputRows.map((r) => ({ data: r.data, fromMod: moduleName(fromSys, r.fromModuleId), toMod: moduleName(toSys, r.moduleId), notBuilt: r.built === false }))
+        : p.outputRows.map((r) => ({ data: r.data, fromMod: moduleName(fromSys, r.moduleId), toMod: moduleName(toSys, r.toModuleId), notBuilt: r.built === false }));
     return (
       <li key={`${p.fromId}>${p.toId}`}>
         <button
@@ -111,6 +112,7 @@ export function DataFlowList({
             {rows.map((r, k) => (
               <span key={k} className="block">
                 <span className="font-medium">{r.data}</span>
+                {r.notBuilt && <span className="ml-1.5 whitespace-nowrap rounded bg-amber-100 px-1.5 py-px text-[11px] font-semibold text-amber-800">Not built yet</span>}
                 {(r.fromMod || r.toMod) && (
                   <span className="block text-xs text-ink-500">
                     {r.fromMod ?? 'any module'} → {r.toMod ?? 'any module'}
@@ -134,7 +136,10 @@ export function DataFlowList({
     <section className="flex flex-col gap-2" aria-label="Input and output data">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold">Input and output data</h3>
-        {broken > 0 ? <Chip color="#dc2626">{broken} broken link{broken === 1 ? '' : 's'}</Chip> : incoming.length + outgoing.length > 0 ? <Chip color="#1f9d55">Tally matches</Chip> : null}
+        <span className="flex flex-wrap justify-end gap-1">
+          {notBuilt > 0 && <Chip color="#b45309">{notBuilt} not built yet</Chip>}
+          {broken > 0 ? <Chip color="#dc2626">{broken} broken link{broken === 1 ? '' : 's'}</Chip> : incoming.length + outgoing.length > 0 ? <Chip color="#1f9d55">Tally matches</Chip> : null}
+        </span>
       </div>
       <div>
         <h4 className="text-xs font-semibold text-ink-500">Input data ({incoming.length})</h4>

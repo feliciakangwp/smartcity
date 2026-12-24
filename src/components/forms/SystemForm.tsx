@@ -619,7 +619,7 @@ function DataFlowFields({
           const ownField = 'moduleId';
           const otherField = kind === 'inputs' ? 'fromModuleId' : 'toModuleId';
           const otherModuleId = 'fromSystemId' in item ? item.fromModuleId : item.toModuleId;
-          const patch = (p: Record<string, string | undefined>) => update(list.map((x) => (x.id === item.id ? { ...x, ...p } : x)) as typeof list);
+          const patch = (p: Record<string, string | boolean | undefined>) => update(list.map((x) => (x.id === item.id ? { ...x, ...p } : x)) as typeof list);
           return (
             <div key={item.id} className="flex flex-col gap-2 rounded-md border border-ink-200 p-2">
               <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -688,6 +688,16 @@ function DataFlowFields({
                   )}
                 </div>
               )}
+              <label className="flex items-center gap-2 text-xs text-ink-700">
+                <input
+                  id={`${kind}-not-built-${i}`}
+                  type="checkbox"
+                  checked={item.built === false}
+                  // Built is the default, so the flag is only stored while the interface is not built.
+                  onChange={(e) => patch({ built: e.target.checked ? false : undefined })}
+                />
+                Interface not built yet
+              </label>
             </div>
           );
         })}
@@ -731,7 +741,7 @@ function DataFlowFields({
                 <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0 text-red-600" aria-hidden />
               )}
               <span className={p.status === 'ok' ? 'text-ink-700' : 'font-semibold text-red-700'}>
-                {nameOf(p.fromId)} → {nameOf(p.toId)}: {p.status === 'ok' ? 'listed on both systems.' : `broken link. ${brokenReason(p, nameOf)}`}
+                {nameOf(p.fromId)} → {nameOf(p.toId)}: {p.status === 'ok' ? `listed on both systems${p.built ? '' : ' (not built yet)'}.` : `broken link. ${brokenReason(p, nameOf)}`}
               </span>
             </div>
           ))}

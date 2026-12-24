@@ -147,7 +147,7 @@ function DataDeliveries() {
   const pairs = dataFlowPairs(live);
   if (!pairs.length) return null;
   const name = (id: string) => live.find((s) => s.id === id)?.acronym ?? '?';
-  const sorted = [...pairs].sort((a, b) => Number(a.status === 'ok') - Number(b.status === 'ok'));
+  const sorted = [...pairs].sort((a, b) => Number(a.status === 'ok') - Number(b.status === 'ok') || Number(a.built) - Number(b.built));
   return (
     <Section icon={FileText} title="Data deliveries">
       {sorted.map((p) => {
@@ -171,7 +171,9 @@ function DataDeliveries() {
               <span className="min-w-0 truncate">
                 {name(p.fromId)} → {name(p.toId)}
               </span>
-              {ok ? (
+              {ok && !p.built ? (
+                <span className="shrink-0 text-xs font-semibold text-amber-700">Not built yet</span>
+              ) : ok ? (
                 <span className="shrink-0 text-xs font-semibold text-emerald-700">Van delivering</span>
               ) : (
                 <span className="flex shrink-0 items-center gap-1 text-xs font-semibold text-red-700">

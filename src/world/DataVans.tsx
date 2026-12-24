@@ -130,7 +130,8 @@ export function DataVans() {
   return (
     <group>
       {vans.map((v) =>
-        v.pair.status === 'ok' ? (
+        // An interface that is not built yet has no traffic: no van until it is built.
+        v.pair.status === 'ok' && !v.pair.built ? null : v.pair.status === 'ok' ? (
           <DeliveryVan key={`${v.pair.fromId}>${v.pair.toId}`} van={v} />
         ) : (
           <BrokenVan key={`${v.pair.fromId}>${v.pair.toId}`} van={v} />

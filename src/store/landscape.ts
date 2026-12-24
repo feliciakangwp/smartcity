@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { Integration, LandscapeData, PlatformSettings, SimulationSettings, System, Zone } from '@/types/domain';
+import { withPolarisInterfaces } from '@/data/polarisInterfaces';
 import { createSeed, ECUSTOMS_ID, ECUSTOMS_MODULES, POLARIS_ID, POLARIS_MODULES, SEED_VERSION } from '@/data/seed';
 import { upgradeLandscape } from '@/data/upgrade';
 import { DEMO_STORAGE_KEY } from '@/lib/datasource';
@@ -127,6 +128,9 @@ export const useLandscape = create<LandscapeStore>()(
             ...(s.id === POLARIS_ID ? { modules: POLARIS_MODULES() } : {}),
           }));
         }
+        // v9: POLARIS' modules, module flows and interfaces from its functional specification.
+        // Added by id, so rows the user already has (or edited) are kept.
+        if (version < 9 && state.systems) state.systems = withPolarisInterfaces(state.systems);
         return upgradeLandscape(state) as LandscapeStore;
       },
       partialize: (s) => {

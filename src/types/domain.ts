@@ -106,6 +106,8 @@ export interface DataInput {
   moduleId?: ID;
   /** Module of the sending system the data comes from (optional). */
   fromModuleId?: ID;
+  /** False while the interface carrying this data is not built yet. Omitted means built. */
+  built?: boolean;
 }
 
 /** Data this system sends, and the system it goes to. */
@@ -117,6 +119,8 @@ export interface DataOutput {
   moduleId?: ID;
   /** Module of the receiving system the data goes to (optional). */
   toModuleId?: ID;
+  /** False while the interface carrying this data is not built yet. Omitted means built. */
+  built?: boolean;
 }
 
 /** Earliest year offered for "System originated". */

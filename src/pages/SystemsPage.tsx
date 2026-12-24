@@ -85,6 +85,7 @@ export default function SystemsPage() {
               const b = buildState(s);
               const n = brokenCount(s.id);
               const flows = pairs.filter((p) => p.fromId === s.id || p.toId === s.id).length;
+              const notBuilt = pairs.filter((p) => (p.fromId === s.id || p.toId === s.id) && !p.built).length;
               return (
                 <tr
                   key={s.id}
@@ -144,15 +145,18 @@ export default function SystemsPage() {
                     </span>
                   </td>
                   <td className="px-4 py-2.5">
-                    {n > 0 ? (
-                      <Chip color="#dc2626">
-                        {n} broken link{n === 1 ? '' : 's'}
-                      </Chip>
-                    ) : flows > 0 ? (
-                      <Chip color="#1f9d55">Matches</Chip>
-                    ) : (
-                      <span className="text-xs text-ink-300">No data listed</span>
-                    )}
+                    <span className="flex flex-wrap gap-1">
+                      {n > 0 ? (
+                        <Chip color="#dc2626">
+                          {n} broken link{n === 1 ? '' : 's'}
+                        </Chip>
+                      ) : flows > 0 ? (
+                        <Chip color="#1f9d55">Matches</Chip>
+                      ) : (
+                        <span className="text-xs text-ink-300">No data listed</span>
+                      )}
+                      {notBuilt > 0 && <Chip color="#b45309">{notBuilt} not built</Chip>}
+                    </span>
                   </td>
                   <td className="px-4 py-2.5 text-right" onClick={(e) => e.stopPropagation()}>
                     <span className="inline-flex gap-1">

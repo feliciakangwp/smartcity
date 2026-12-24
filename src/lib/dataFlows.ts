@@ -11,6 +11,8 @@ export interface DataFlowPair {
   /** Receiver (system A). */
   toId: string;
   status: FlowStatus;
+  /** False when every row of the pair is marked not built yet: no van runs until it is built. */
+  built: boolean;
   /** Data items as the receiver lists them (its inputs). */
   inputs: string[];
   /** Data items as the sender lists them (its outputs). */
@@ -28,7 +30,7 @@ export function dataFlowPairs(systems: System[]): DataFlowPair[] {
   const pairs = new Map<string, DataFlowPair>();
   const get = (fromId: string, toId: string) => {
     const k = key(fromId, toId);
-    if (!pairs.has(k)) pairs.set(k, { fromId, toId, status: 'ok', inputs: [], outputs: [], inputRows: [], outputRows: [] });
+    if (!pairs.has(k)) pairs.set(k, { fromId, toId, status: 'ok', built: true, inputs: [], outputs: [], inputRows: [], outputRows: [] });
     return pairs.get(k)!;
   };
   for (const s of systems) {
@@ -45,7 +47,10 @@ export function dataFlowPairs(systems: System[]): DataFlowPair[] {
         p.outputRows.push(o);
       }
   }
-  for (const p of pairs.values()) p.status = !p.outputs.length ? 'missing-output' : !p.inputs.length ? 'missing-input' : 'ok';
+  for (const p of pairs.values()) {
+    p.status = !p.outputs.length ? 'missing-output' : !p.inputs.length ? 'missing-input' : 'ok';
+    p.built = [...p.inputRows, ...p.outputRows].some((r) => r.built !== false);
+  }
   return [...pairs.values()];
 }
 

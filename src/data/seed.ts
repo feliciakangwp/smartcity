@@ -1,13 +1,17 @@
 // Demo Mode seed: the agency's systems placed on a stylised Singapore.
-// Years originated are placeholders to confirm. No data integrations or flows are recorded yet.
+// Years originated are placeholders to confirm. POLARIS' modules, module flows and interfaces
+// come from its functional specification (see polarisInterfaces.ts); no other flows are recorded yet.
 import type { LandscapeData, ShipConfig, System, SystemModule, Zone } from '@/types/domain';
 import { DEFAULT_PLOTS } from './layout';
 
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 9;
 const STAMP = '2026-10-25T09:00:00.000Z';
 const audit = { createdAt: STAMP, updatedAt: STAMP, archived: false };
 
-export const uid = (prefix: string, n: number) => `${prefix}000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+import { ECUSTOMS_MODULE_NAMES, uid } from './seed-ids';
+import { POLARIS_ID, POLARIS_MODULES, withPolarisInterfaces } from './polarisInterfaces';
+
+export { ECUSTOMS_MODULE_NAMES, uid, POLARIS_ID, POLARIS_MODULES };
 
 const Z = (n: number) => uid('a0', n);
 const S = (n: number) => uid('b0', n);
@@ -60,19 +64,11 @@ const sysSeeds: SysSeed[] = [
 ];
 
 export const ECUSTOMS_ID = S(10);
-export const POLARIS_ID = S(6);
 
 /** eCustoms' 12 modules, in alphabetical order. Which divisions use each one is not recorded yet. */
-export const ECUSTOMS_MODULE_NAMES = ['RGI', 'RMS', 'SPU', 'TCMS', 'eDW', 'TNI', 'IGH/IGB', 'CAR', 'ICS', 'CLR', 'PCL', 'Common Services'].sort((a, b) =>
-  a.localeCompare(b, 'en', { sensitivity: 'base' }),
-);
 export const ECUSTOMS_MODULES = (): SystemModule[] => ECUSTOMS_MODULE_NAMES.map((name, i) => ({ id: uid('e1', i + 1), name, usingZoneIds: [] }));
 
-/** POLARIS modules, used by Finance. */
-export const POLARIS_MODULES = (): SystemModule[] =>
-  ['Debt Management', 'Fees & Maintenance'].map((name, i) => ({ id: uid('e2', i + 1), name, usingZoneIds: [Z(4)] }));
-
-const systems: System[] = [
+const systems: System[] = withPolarisInterfaces([
   ...sysSeeds.map((s) => ({
     id: S(s.n),
     name: s.name,
@@ -109,7 +105,7 @@ const systems: System[] = [
     docs: [],
     ...audit,
   },
-];
+]);
 
 const ship = (n: number, name: string, portId: string, hullColor: string, bays: number, rows: number, tiers: number, unloadCount: number, loadCount: number, seaTime: number): ShipConfig => ({
   id: uid('20', n), name, portId, hullColor, bays, rows, tiers, unloadCount, loadCount, seaTime,
