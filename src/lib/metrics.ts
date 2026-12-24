@@ -136,33 +136,67 @@ export const STATUS_COLORS: Record<string, string> = {
   Retired: '#64748b',
 };
 
-/** Upstream = everything that feeds this system; downstream = everything it feeds (transitively). */
-export function impactOf(systemId: string, integrations: Integration[]) {
-  const walk = (dir: 'up' | 'down') => {
+export interface ImpactEntry {
+  /** 1 = direct; more = reached through other systems. */
+  depth: number;
+  /** True when some chain to this system is built end to end. */
+  built: boolean;
+  /** For direct dependencies: the data exchanged (data flows and integration names). */
+  data: string[];
+}
+
+interface Dependency {
+  from: string;
+  to: string;
+  built: boolean;
+  data: string[];
+}
+
+/**
+ * Upstream = everything that feeds this system; downstream = everything it feeds (transitively).
+ * Dependencies come from integrations and from the input / output data on systems. A data flow
+ * whose interface is not built yet, or a planned integration, still counts, marked not built.
+ */
+export function impactOf(systemId: string, integrations: Integration[], systems: System[] = []): { upstream: Map<string, ImpactEntry>; downstream: Map<string, ImpactEntry> } {
+  const deps: Dependency[] = [];
+  for (const i of integrations) {
+    const built = i.status !== 'Planned';
+    deps.push({ from: i.sourceId, to: i.destinationId, built, data: [i.name] });
+    if (i.direction === 'bidirectional') deps.push({ from: i.destinationId, to: i.sourceId, built, data: [i.name] });
+  }
+  for (const p of dataFlowPairs(systems)) deps.push({ from: p.fromId, to: p.toId, built: p.built, data: [...new Set(p.inputs.length ? p.inputs : p.outputs)] });
+
+  const walk = (dir: 'up' | 'down', builtOnly: boolean) => {
     const seen = new Map<string, number>();
     let frontier = [systemId];
     let depth = 0;
     while (frontier.length) {
       depth++;
       const next: string[] = [];
-      for (const id of frontier) {
-        for (const i of integrations) {
-          const links: [string, string][] = [[i.sourceId, i.destinationId]];
-          if (i.direction === 'bidirectional') links.push([i.destinationId, i.sourceId]);
-          for (const [from, to] of links) {
-            const hit = dir === 'down' ? (from === id ? to : null) : to === id ? from : null;
-            if (hit && hit !== systemId && !seen.has(hit)) {
-              seen.set(hit, depth);
-              next.push(hit);
-            }
+      for (const id of frontier)
+        for (const d of deps) {
+          if (builtOnly && !d.built) continue;
+          const hit = dir === 'down' ? (d.from === id ? d.to : null) : d.to === id ? d.from : null;
+          if (hit && hit !== systemId && !seen.has(hit)) {
+            seen.set(hit, depth);
+            next.push(hit);
           }
         }
-      }
       frontier = next;
     }
     return seen;
   };
-  return { upstream: walk('up'), downstream: walk('down') };
+  const result = (dir: 'up' | 'down') => {
+    const all = walk(dir, false);
+    const built = walk(dir, true);
+    const out = new Map<string, ImpactEntry>();
+    for (const [id, depth] of all) {
+      const direct = deps.filter((d) => (dir === 'up' ? d.from === id && d.to === systemId : d.from === systemId && d.to === id));
+      out.set(id, { depth, built: built.has(id), data: [...new Set(direct.flatMap((d) => d.data))] });
+    }
+    return out;
+  };
+  return { upstream: result('up'), downstream: result('down') };
 }
 
 export function integrationsFor(systemId: string, integrations: Integration[]) {

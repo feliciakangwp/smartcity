@@ -4,8 +4,8 @@ import { useMemo, useState } from 'react';
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Crosshair, X } from 'lucide-react';
 import { useWorld } from '@/store/world';
-import { STATUS_COLORS, impactOf, owningDivision, usingDivisions } from '@/lib/metrics';
-import { Button, Chip, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
+import { STATUS_COLORS, impactOf, owningDivision, usingDivisions, type ImpactEntry } from '@/lib/metrics';
+import { Button, Chip, cx, Empty, StatusChip, ZoneSwatch } from '@/components/ui';
 import { useSummary } from './useSummary';
 import { chartInk, useTheme } from '@/lib/theme';
 
@@ -201,24 +201,39 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
   const [picked, setPicked] = useState<string>(impactId ?? s.systems.find((x) => x.acronym === 'CRE')?.id ?? s.systems[0]?.id ?? '');
   const byId = new Map(s.systems.map((x) => [x.id, x]));
   const zoneById = new Map(s.zones.map((z) => [z.id, z]));
-  const impact = picked ? impactOf(picked, s.integrations) : null;
+  const impact = picked ? impactOf(picked, s.integrations, s.systems) : null;
 
-  const list = (m: Map<string, number>) =>
+  const notBuiltCount = (m: Map<string, ImpactEntry>) => [...m.values()].filter((e) => !e.built).length;
+  const list = (m: Map<string, ImpactEntry>, dir: 'up' | 'down') =>
     m.size ? (
       <ul className="flex flex-col gap-1.5">
         {[...m.entries()]
-          .sort((a, b) => a[1] - b[1])
-          .map(([id, depth]) => {
+          .sort((a, b) => a[1].depth - b[1].depth || Number(b[1].built) - Number(a[1].built) || (byId.get(a[0])?.acronym ?? '').localeCompare(byId.get(b[0])?.acronym ?? ''))
+          .map(([id, e]) => {
             const sys = byId.get(id);
             if (!sys) return null;
             return (
-              <li key={id} className="flex items-center justify-between gap-2 rounded-md bg-harbor-50 px-3 py-1.5 text-sm">
-                <span className="flex min-w-0 items-center gap-2">
-                  <ZoneSwatch color={zoneById.get(sys.zoneId)?.color ?? '#999'} />
-                  <span className="font-semibold">{sys.acronym}</span>
-                  <span className="truncate text-ink-500">{sys.name}</span>
+              <li
+                key={id}
+                className={cx('flex flex-col gap-0.5 rounded-md px-3 py-1.5 text-sm', e.built ? 'bg-harbor-50' : 'border border-dashed border-amber-400 bg-amber-50')}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <ZoneSwatch color={zoneById.get(sys.zoneId)?.color ?? '#999'} />
+                    <span className="font-semibold">{sys.acronym}</span>
+                    <span className="truncate text-ink-500">{sys.name}</span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-1.5 text-xs">
+                    {!e.built && <span className="rounded bg-amber-100 px-1.5 py-px font-semibold text-amber-800">Not built yet</span>}
+                    <span className="text-ink-500">{e.depth === 1 ? 'direct' : `${e.depth} hops`}</span>
+                  </span>
                 </span>
-                <span className="shrink-0 text-xs text-ink-500">{depth === 1 ? 'direct' : `${depth} hops`}</span>
+                {e.data.length > 0 && (
+                  <span className="text-xs text-ink-700">
+                    {dir === 'up' ? 'Sends ' : 'Receives '}
+                    {e.data.join('; ')}
+                  </span>
+                )}
               </li>
             );
           })}
@@ -226,9 +241,10 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
     ) : (
       <Empty>None</Empty>
     );
+  const cardTitle = (label: string, m: Map<string, ImpactEntry>) => `${label} (${m.size}${notBuiltCount(m) ? `, ${notBuiltCount(m)} not built yet` : ''})`;
 
   return (
-    <Section title="Architecture impact" note="Upstream systems feed the selected system; downstream systems depend on its output, directly or through other systems.">
+    <Section title="Architecture impact" note="Upstream systems feed the selected system; downstream systems depend on its output, directly or through other systems. Taken from integrations and from the input / output data recorded on systems. Dependencies whose interface is not built yet are listed with a dashed amber outline.">
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-[260px] flex-col gap-1">
           <span className="label">System</span>
@@ -258,8 +274,8 @@ function ImpactSection({ onHighlight }: { onHighlight?: () => void }) {
       </div>
       {impact && (
         <div className="grid gap-4 md:grid-cols-2">
-          <Card title={`Upstream dependencies (${impact.upstream.size})`}>{list(impact.upstream)}</Card>
-          <Card title={`Downstream dependencies (${impact.downstream.size})`}>{list(impact.downstream)}</Card>
+          <Card title={cardTitle('Upstream dependencies', impact.upstream)}>{list(impact.upstream, 'up')}</Card>
+          <Card title={cardTitle('Downstream dependencies', impact.downstream)}>{list(impact.downstream, 'down')}</Card>
         </div>
       )}
     </Section>

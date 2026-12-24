@@ -29,7 +29,7 @@ export function useHighlight() {
 
     if (impactId) {
       focus.add(impactId);
-      const { upstream, downstream } = impactOf(impactId, ints);
+      const { upstream, downstream } = impactOf(impactId, ints, live);
       for (const id of [...upstream.keys(), ...downstream.keys()]) related.add(id);
     } else if (selection?.kind === 'system') {
       focus.add(selection.id);
