@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:standalone": "tsc -b && VITE_EDITION=standalone vite build",
+    "export:starting-data": "tsx --tsconfig tsconfig.app.json scripts/export-starting-data.ts",
     "preview": "vite preview",
     "typecheck": "tsc -b --noEmit",
     "gen:seed-sql": "tsx --tsconfig tsconfig.node.json scripts/generate-seed-sql.ts",

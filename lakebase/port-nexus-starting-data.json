@@ -1,0 +1,1260 @@
+{
+  "version": 13,
+  "users": [],
+  "zones": [
+    {
+      "id": "a0000000-0000-4000-8000-000000000001",
+      "name": "Trade Gateway",
+      "description": "Trade-facing systems for declarations and permits.",
+      "color": "#2f7fe0",
+      "theme": "trade",
+      "kind": "division",
+      "plotId": "10000000-0000-4000-8000-000000000103",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 1,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000002",
+      "name": "Compliance Centre",
+      "description": "Compliance and risk systems.",
+      "color": "#7c5ce0",
+      "theme": "compliance",
+      "kind": "division",
+      "plotId": "10000000-0000-4000-8000-000000000101",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 2,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000003",
+      "name": "Enforcement HQ",
+      "description": "Investigation and enforcement systems.",
+      "color": "#ec7a1c",
+      "theme": "enforcement",
+      "kind": "division",
+      "plotId": "10000000-0000-4000-8000-000000000102",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 3,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000004",
+      "name": "Finance Treasury",
+      "description": "Revenue and finance systems.",
+      "color": "#23a35a",
+      "theme": "finance",
+      "kind": "division",
+      "plotId": "10000000-0000-4000-8000-000000000105",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 4,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000005",
+      "name": "Traveller Checkpoint",
+      "description": "Traveller declarations and GST payments at Changi.",
+      "color": "#e9b414",
+      "theme": "traveller",
+      "kind": "division",
+      "plotId": "10000000-0000-4000-8000-000000000106",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 5,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000007",
+      "name": "Shared Services Hub",
+      "description": "Shared centre beside the Trade zone for systems used across divisions, such as eCustoms.",
+      "color": "#0d9488",
+      "theme": "shared",
+      "kind": "shared",
+      "plotId": "10000000-0000-4000-8000-000000000104",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 6,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000008",
+      "name": "Other Ministry / Agency",
+      "description": "Systems of other ministries and agencies (MAS, AGD, MOF).",
+      "color": "#64748b",
+      "theme": "generic",
+      "kind": "external",
+      "plotId": "10000000-0000-4000-8000-000000000109",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 7,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000009",
+      "name": "Banks",
+      "description": "Banking systems (DBS, UOB).",
+      "color": "#a16207",
+      "theme": "finance",
+      "kind": "external",
+      "plotId": "10000000-0000-4000-8000-000000000108",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 8,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000010",
+      "name": "AXS",
+      "description": "AXS payment network.",
+      "color": "#db2777",
+      "theme": "generic",
+      "kind": "external",
+      "plotId": "10000000-0000-4000-8000-000000000111",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 9,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    },
+    {
+      "id": "a0000000-0000-4000-8000-000000000011",
+      "name": "ACCESS",
+      "description": "ACCESS (duty/GST payment instructions).",
+      "color": "#0891b2",
+      "theme": "integration",
+      "kind": "external",
+      "plotId": "10000000-0000-4000-8000-000000000110",
+      "scale": 1,
+      "visible": true,
+      "sortOrder": 10,
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false
+    }
+  ],
+  "plots": [
+    {
+      "id": "10000000-0000-4000-8000-000000000101",
+      "label": "Pioneer West",
+      "x": -232,
+      "z": 32,
+      "width": 46,
+      "depth": 42,
+      "ring": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000102",
+      "label": "Pioneer East",
+      "x": -176,
+      "z": 32,
+      "width": 46,
+      "depth": 42,
+      "ring": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000103",
+      "label": "Bukit Timah–Serangoon",
+      "x": -72,
+      "z": -8,
+      "width": 46,
+      "depth": 42,
+      "ring": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000104",
+      "label": "Shared Centre (beside Trade)",
+      "x": -3.2,
+      "z": -3.2,
+      "width": 58,
+      "depth": 50,
+      "ring": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000105",
+      "label": "Marina / CBD",
+      "x": 96,
+      "z": 44.800000000000004,
+      "width": 46,
+      "depth": 42,
+      "ring": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000106",
+      "label": "Changi",
+      "x": 272,
+      "z": 8,
+      "width": 46,
+      "depth": 42,
+      "ring": 0
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000107",
+      "label": "Jurong West",
+      "x": -200,
+      "z": -28.8,
+      "width": 46,
+      "depth": 42,
+      "ring": 1
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000108",
+      "label": "Sembawang",
+      "x": -48,
+      "z": -112,
+      "width": 46,
+      "depth": 42,
+      "ring": 1
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000109",
+      "label": "Ang Mo Kio",
+      "x": 40,
+      "z": -104,
+      "width": 46,
+      "depth": 42,
+      "ring": 1
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000110",
+      "label": "Pasir Ris",
+      "x": 232,
+      "z": -64,
+      "width": 46,
+      "depth": 42,
+      "ring": 1
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000111",
+      "label": "Sembawang Annex",
+      "x": -86.4,
+      "z": -108.80000000000001,
+      "width": 24,
+      "depth": 24,
+      "ring": 1
+    }
+  ],
+  "systems": [
+    {
+      "id": "b0000000-0000-4000-8000-000000000001",
+      "name": "Customs eServices",
+      "acronym": "CES",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000001",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000001",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000001"
+      ],
+      "businessPurpose": "Online services for traders.",
+      "category": "Frontend / eService",
+      "status": "Live",
+      "criticality": "High",
+      "yearOriginated": 2012,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000021",
+          "data": "Fee reference data",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000020",
+          "data": "Already paid transaction details",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000002",
+      "name": "TradeNet 4.1",
+      "acronym": "TradeNet4.1",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000001",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000001",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000001"
+      ],
+      "businessPurpose": "Current trade declaration and permit platform.",
+      "category": "Core Processing",
+      "status": "Live",
+      "criticality": "Mission Critical",
+      "yearOriginated": 2014,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000009",
+          "data": "Fee reference data",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000004",
+          "data": "Already paid transaction details",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000005",
+          "data": "GIRO application information (receiving module to verify)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000004",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000003",
+      "name": "TradeNet 5.0",
+      "acronym": "TradeNet5.0",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000001",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000001",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000001"
+      ],
+      "businessPurpose": "Next-generation trade declaration and permit platform. New system; development has not started.",
+      "category": "Core Processing",
+      "status": "Planned",
+      "criticality": "Mission Critical",
+      "yearIntroduced": 2027,
+      "buildProgress": 0,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000004",
+      "name": "CORDIS",
+      "acronym": "CORDIS",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000002",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000002",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000002"
+      ],
+      "businessPurpose": "New compliance system. Development has not started.",
+      "category": "Compliance",
+      "status": "Planned",
+      "criticality": "High",
+      "yearIntroduced": 2027,
+      "buildProgress": 0,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000005",
+      "name": "ORION",
+      "acronym": "ORION",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000004",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000004",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000004"
+      ],
+      "businessPurpose": "New finance system, 60% developed.",
+      "category": "Finance",
+      "status": "In Development",
+      "criticality": "High",
+      "yearIntroduced": 2026,
+      "buildProgress": 60,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": []
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000006",
+      "name": "POLARIS",
+      "acronym": "POLARIS",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000004",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000004",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000004"
+      ],
+      "businessPurpose": "New finance system, 5% developed.",
+      "category": "Finance",
+      "status": "In Development",
+      "criticality": "High",
+      "yearIntroduced": 2028,
+      "buildProgress": 5,
+      "modules": [
+        {
+          "id": "e2000000-0000-4000-8000-000000000001",
+          "name": "Debt Management",
+          "description": "Debt records, write-off, CFR and reports.",
+          "usingZoneIds": [
+            "a0000000-0000-4000-8000-000000000004"
+          ],
+          "built": true
+        },
+        {
+          "id": "e2000000-0000-4000-8000-000000000002",
+          "name": "Fees & Maintenance",
+          "description": "Fees, rates, exchange rates and duties.",
+          "usingZoneIds": [
+            "a0000000-0000-4000-8000-000000000004"
+          ],
+          "built": true
+        },
+        {
+          "id": "e2000000-0000-4000-8000-000000000003",
+          "name": "Billing",
+          "description": "Manual fees, credit notes and bill versions.",
+          "usingZoneIds": [
+            "a0000000-0000-4000-8000-000000000004"
+          ],
+          "built": false
+        },
+        {
+          "id": "e2000000-0000-4000-8000-000000000004",
+          "name": "Payment",
+          "description": "Ad hoc, instalment and late payment.",
+          "usingZoneIds": [
+            "a0000000-0000-4000-8000-000000000004"
+          ],
+          "built": false
+        },
+        {
+          "id": "e2000000-0000-4000-8000-000000000005",
+          "name": "Reconciliation",
+          "description": "Payment interfaces and reconciliation. Discovery pending.",
+          "usingZoneIds": [
+            "a0000000-0000-4000-8000-000000000004"
+          ],
+          "built": false
+        },
+        {
+          "id": "e2000000-0000-4000-8000-000000000006",
+          "name": "Report Dashboard",
+          "description": "Reporting. Discovery pending.",
+          "usingZoneIds": [
+            "a0000000-0000-4000-8000-000000000004"
+          ],
+          "built": false
+        }
+      ],
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000001",
+          "data": "Trader email address",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000010",
+          "moduleId": "e2000000-0000-4000-8000-000000000003",
+          "fromModuleId": "e1000000-0000-4000-8000-000000000008",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000002",
+          "data": "Already paid transaction details",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000008",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000003",
+          "data": "Payment information",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000007",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000004",
+          "data": "Already paid transaction details",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000002",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000005",
+          "data": "GIRO application information (receiving module to verify)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000002",
+          "moduleId": "e2000000-0000-4000-8000-000000000004",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000006",
+          "data": "Composition sum and case reference",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000009",
+          "moduleId": "e2000000-0000-4000-8000-000000000001",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000007",
+          "data": "Payment records",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000009",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000011",
+          "data": "Exchange rates (XML import used for population and testing until the interface is available)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000011",
+          "moduleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000013",
+          "data": "Collection results / bank statement",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000014",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000014",
+          "data": "Collection results / bank statement",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000015",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000015",
+          "data": "Payment information",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000016",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000016",
+          "data": "Duty/GST payment instruction",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000017",
+          "moduleId": "e2000000-0000-4000-8000-000000000004",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000019",
+          "data": "Approved refund payment voucher (proposed direction)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000012",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000020",
+          "data": "Already paid transaction details",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000001",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f1000000-0000-4000-8000-000000000022",
+          "data": "Default payments for DA grading (receiving module to verify)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000018",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000008",
+          "data": "Matched payment / settlement feedback",
+          "toSystemId": "b0000000-0000-4000-8000-000000000009",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000009",
+          "data": "Fee reference data",
+          "toSystemId": "b0000000-0000-4000-8000-000000000002",
+          "moduleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000010",
+          "data": "Fee reference data",
+          "toSystemId": "b0000000-0000-4000-8000-000000000008",
+          "moduleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000012",
+          "data": "CFR reports via Finance (transmission unconfirmed)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000013",
+          "moduleId": "e2000000-0000-4000-8000-000000000001",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000017",
+          "data": "Batch payment instructions (conditional on IBG decision)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000014",
+          "moduleId": "e2000000-0000-4000-8000-000000000004",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000018",
+          "data": "Accounting journals and collector statement for posting (proposed direction)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000012",
+          "moduleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000021",
+          "data": "Fee reference data",
+          "toSystemId": "b0000000-0000-4000-8000-000000000001",
+          "moduleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        }
+      ],
+      "moduleFlows": [
+        {
+          "id": "f2000000-0000-4000-8000-000000000001",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000002",
+          "toModuleId": "e2000000-0000-4000-8000-000000000003",
+          "data": "Fee selection, GST and default classification"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000002",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000002",
+          "toModuleId": "e2000000-0000-4000-8000-000000000004",
+          "data": "Instalment and arrears rates"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000003",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000003",
+          "toModuleId": "e2000000-0000-4000-8000-000000000001",
+          "data": "Bill amount, classification, due date; cancellation"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000004",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000004",
+          "toModuleId": "e2000000-0000-4000-8000-000000000001",
+          "data": "Payment and balance updates"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000005",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000001",
+          "toModuleId": "e2000000-0000-4000-8000-000000000004",
+          "data": "Outstanding balance, due date, agreement and penalty mapping"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000003",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "data": "Billing and expected collections"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000007",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000004",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "data": "Recorded payments and references"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000008",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000005",
+          "toModuleId": "e2000000-0000-4000-8000-000000000004",
+          "data": "Reconciled payments"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000009",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000005",
+          "toModuleId": "e2000000-0000-4000-8000-000000000003",
+          "data": "Payment reconciliation"
+        },
+        {
+          "id": "f2000000-0000-4000-8000-000000000010",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000005",
+          "toModuleId": "e2000000-0000-4000-8000-000000000001",
+          "data": "Payment reconciliation"
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000007",
+      "name": "Kiosk",
+      "acronym": "Kiosk",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000005",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000005",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000005"
+      ],
+      "businessPurpose": "Self-service kiosks for travellers at the checkpoint.",
+      "category": "Frontend / eService",
+      "status": "Live",
+      "criticality": "Medium",
+      "yearOriginated": 2016,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000003",
+          "data": "Payment information",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000008",
+      "name": "Customs@SG",
+      "acronym": "Customs@SG",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000005",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000005",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000005"
+      ],
+      "businessPurpose": "Traveller declarations and GST payments.",
+      "category": "Frontend / eService",
+      "status": "Live",
+      "criticality": "High",
+      "yearOriginated": 2019,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000010",
+          "data": "Fee reference data",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000002",
+          "data": "Already paid transaction details",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000009",
+      "name": "C2iS",
+      "acronym": "C2iS",
+      "description": "Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000003",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000003",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000003"
+      ],
+      "businessPurpose": "Enforcement system.",
+      "category": "Enforcement",
+      "status": "Live",
+      "criticality": "High",
+      "yearOriginated": 2013,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000008",
+          "data": "Matched payment / settlement feedback",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000006",
+          "data": "Composition sum and case reference",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000001",
+          "built": false
+        },
+        {
+          "id": "f3000000-0000-4000-8000-000000000007",
+          "data": "Payment records",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000010",
+      "name": "eCustoms",
+      "acronym": "eCustoms",
+      "description": "Shared across divisions through 12 modules. Which divisions use each module is still to be recorded. Year originated is a placeholder until confirmed.",
+      "zoneId": "a0000000-0000-4000-8000-000000000007",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Customs platform whose modules serve several divisions.",
+      "category": "Core Processing",
+      "status": "Live",
+      "criticality": "Mission Critical",
+      "yearOriginated": 2017,
+      "modules": [
+        {
+          "id": "e1000000-0000-4000-8000-000000000001",
+          "name": "CAR",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000002",
+          "name": "CLR",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000003",
+          "name": "Common Services",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000004",
+          "name": "eDW",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000005",
+          "name": "ICS",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000006",
+          "name": "IGH/IGB",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000007",
+          "name": "PCL",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000008",
+          "name": "RGI",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000009",
+          "name": "RMS",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000010",
+          "name": "SPU",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000011",
+          "name": "TCMS",
+          "usingZoneIds": []
+        },
+        {
+          "id": "e1000000-0000-4000-8000-000000000012",
+          "name": "TNI",
+          "usingZoneIds": []
+        }
+      ],
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000001",
+          "data": "Trader email address",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "moduleId": "e1000000-0000-4000-8000-000000000008",
+          "toModuleId": "e2000000-0000-4000-8000-000000000003",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000011",
+      "name": "Monetary Authority of Singapore",
+      "acronym": "MAS",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000008",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Exchange rates.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000011",
+          "data": "Exchange rates (XML import used for population and testing until the interface is available)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000002",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000012",
+      "name": "Accountant-General's Department",
+      "acronym": "AGD",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000008",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Accounting journals, collector statements and approved refund payment vouchers.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000018",
+          "data": "Accounting journals and collector statement for posting (proposed direction)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000019",
+          "data": "Approved refund payment voucher (proposed direction)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000013",
+      "name": "Ministry of Finance",
+      "acronym": "MOF",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000008",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Receives CFR reports via Finance.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000012",
+          "data": "CFR reports via Finance (transmission unconfirmed)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000001",
+          "built": false
+        }
+      ],
+      "outputs": []
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000014",
+      "name": "DBS Bank",
+      "acronym": "DBS",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000009",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Payment instructions (conditional), collection results and bank statements.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [
+        {
+          "id": "f1000000-0000-4000-8000-000000000017",
+          "data": "Batch payment instructions (conditional on IBG decision)",
+          "fromSystemId": "b0000000-0000-4000-8000-000000000006",
+          "fromModuleId": "e2000000-0000-4000-8000-000000000004",
+          "built": false
+        }
+      ],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000013",
+          "data": "Collection results / bank statement",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000015",
+      "name": "United Overseas Bank",
+      "acronym": "UOB",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000009",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Payment matching and collection information.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000014",
+          "data": "Collection results / bank statement",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000016",
+      "name": "AXS",
+      "acronym": "AXS",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000010",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Payment information.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000015",
+          "data": "Payment information",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000017",
+      "name": "ACCESS",
+      "acronym": "ACCESS",
+      "description": "External system, outside the agency. Recorded for the interfaces with POLARIS.",
+      "zoneId": "a0000000-0000-4000-8000-000000000011",
+      "owningZoneId": null,
+      "usingZoneIds": [],
+      "businessPurpose": "Duty/GST payment instructions.",
+      "category": "External System",
+      "status": "Live",
+      "criticality": "Medium",
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000016",
+          "data": "Duty/GST payment instruction",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000004",
+          "built": false
+        }
+      ]
+    },
+    {
+      "id": "b0000000-0000-4000-8000-000000000018",
+      "name": "DAGS",
+      "acronym": "DAGS",
+      "description": "Built and live since 2017.",
+      "zoneId": "a0000000-0000-4000-8000-000000000001",
+      "owningZoneId": "a0000000-0000-4000-8000-000000000001",
+      "usingZoneIds": [
+        "a0000000-0000-4000-8000-000000000001"
+      ],
+      "businessPurpose": "Default payments for DA grading.",
+      "category": "Other",
+      "status": "Live",
+      "criticality": "Medium",
+      "yearOriginated": 2017,
+      "docs": [],
+      "createdAt": "2026-10-25T09:00:00.000Z",
+      "updatedAt": "2026-10-25T09:00:00.000Z",
+      "archived": false,
+      "inputs": [],
+      "outputs": [
+        {
+          "id": "f3000000-0000-4000-8000-000000000022",
+          "data": "Default payments for DA grading (receiving module to verify)",
+          "toSystemId": "b0000000-0000-4000-8000-000000000006",
+          "toModuleId": "e2000000-0000-4000-8000-000000000005",
+          "built": false
+        }
+      ]
+    }
+  ],
+  "integrations": [],
+  "journeys": [],
+  "ships": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "name": "MV Nexus Pioneer",
+      "portId": "tuas",
+      "hullColor": "#1d3b6e",
+      "bays": 7,
+      "rows": 4,
+      "tiers": 3,
+      "unloadCount": 7,
+      "loadCount": 5,
+      "seaTime": 30
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "name": "MV Harbour Spirit",
+      "portId": "tuas",
+      "hullColor": "#a8323a",
+      "bays": 5,
+      "rows": 3,
+      "tiers": 3,
+      "unloadCount": 5,
+      "loadCount": 4,
+      "seaTime": 40
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "name": "MV Coral Feeder",
+      "portId": "tuas",
+      "hullColor": "#1f7470",
+      "bays": 3,
+      "rows": 3,
+      "tiers": 2,
+      "unloadCount": 3,
+      "loadCount": 3,
+      "seaTime": 25
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000004",
+      "name": "MV Merlion Star",
+      "portId": "queenstown",
+      "hullColor": "#24456b",
+      "bays": 7,
+      "rows": 4,
+      "tiers": 3,
+      "unloadCount": 6,
+      "loadCount": 5,
+      "seaTime": 35
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000005",
+      "name": "MV Straits Trader",
+      "portId": "queenstown",
+      "hullColor": "#6b4a1f",
+      "bays": 5,
+      "rows": 3,
+      "tiers": 3,
+      "unloadCount": 5,
+      "loadCount": 4,
+      "seaTime": 30
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000006",
+      "name": "MV Lion City",
+      "portId": "queenstown",
+      "hullColor": "#5b2c83",
+      "bays": 3,
+      "rows": 3,
+      "tiers": 2,
+      "unloadCount": 3,
+      "loadCount": 3,
+      "seaTime": 45
+    }
+  ],
+  "berths": [
+    {
+      "id": "30000000-0000-4000-8000-000000000001",
+      "name": "Jurong Port Berth 1",
+      "portId": "tuas",
+      "x": -385
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000002",
+      "name": "Jurong Port Berth 2",
+      "portId": "tuas",
+      "x": -312
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000003",
+      "name": "PSA Berth 1",
+      "portId": "queenstown",
+      "x": -92
+    },
+    {
+      "id": "30000000-0000-4000-8000-000000000004",
+      "name": "PSA Berth 2",
+      "portId": "queenstown",
+      "x": -22
+    }
+  ],
+  "simulation": {
+    "ambientEnabled": true,
+    "defaultSpeed": 1
+  },
+  "platform": {
+    "name": "PORT NEXUS",
+    "tagline": "Connecting Systems. Moving Information.",
+    "quality": "auto",
+    "mapRings": 1
+  }
+}
