@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { AppUser, System } from '@/types/domain';
 import { useLandscape } from './landscape';
+import { standalone } from '@/lib/datasource';
 
 interface ViewerState {
   /** User being viewed as; null = full admin view. */
@@ -56,5 +57,7 @@ export function useViewer(): Viewer {
   const viewAsId = useViewerStore((s) => s.viewAsId);
   const users = useLandscape((s) => s.users);
   const systems = useLandscape((s) => s.systems);
-  return useMemo(() => viewerFor(users.find((u) => u.id === viewAsId) ?? null, systems), [viewAsId, users, systems]);
+  // The share build has no "View as": everyone gets the full view.
+  const asUser = standalone ? null : (users.find((u) => u.id === viewAsId) ?? null);
+  return useMemo(() => viewerFor(asUser, systems), [asUser, systems]);
 }

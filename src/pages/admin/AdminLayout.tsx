@@ -1,7 +1,7 @@
 // Admin shell with sidebar navigation. Admins only.
 import { NavLink, Outlet } from 'react-router-dom';
 import { Anchor, Boxes, Cable, LayoutGrid, Lock, Map, Route, Settings, Users } from 'lucide-react';
-import { supabaseConfigured } from '@/lib/datasource';
+import { standalone, supabaseConfigured } from '@/lib/datasource';
 import { cx } from '@/components/ui';
 import { useViewer } from '@/store/viewer';
 
@@ -48,10 +48,10 @@ export default function AdminLayout() {
         </nav>
       </aside>
       <div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
-        <div className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-xs text-amber-900">
+        {!standalone && <div className="border-b border-amber-200 bg-amber-50 px-6 py-2 text-xs text-amber-900">
           <b>Demo Mode.</b> Changes are saved in this browser only and are not shared. Administrator sign-in and the shared Supabase database arrive in Phase 4
           {supabaseConfigured ? ' (credentials detected).' : '.'}
-        </div>
+        </div>}
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
           <Outlet />
         </div>

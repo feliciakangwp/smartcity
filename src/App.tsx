@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider, useLocation, useRouteError } from 'react-router-dom';
+import { createBrowserRouter, createHashRouter, Navigate, RouterProvider, useLocation, useRouteError } from 'react-router-dom';
 import { AppErrorBoundary } from '@/components/layout/AppErrorBoundary';
+import { standalone } from '@/lib/datasource';
 import { AppShell } from '@/components/layout/AppShell';
 import { Toaster } from '@/components/ui/Toast';
 import { useLandscape } from '@/store/landscape';
@@ -38,7 +39,10 @@ function RouteError(): JSX.Element {
   throw useRouteError();
 }
 
-const router = createBrowserRouter([
+// The share build opens from a file, so it keeps the page address in the # part.
+const createRouter = standalone ? createHashRouter : createBrowserRouter;
+
+const router = createRouter([
   {
     element: <AppShell />,
     errorElement: <AppErrorBoundary><RouteError /></AppErrorBoundary>,
@@ -65,7 +69,7 @@ const router = createBrowserRouter([
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
-], { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' });
+], standalone ? undefined : { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' });
 
 export default function App() {
   useEffect(() => {

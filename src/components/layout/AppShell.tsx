@@ -5,7 +5,7 @@ import { accessRequired, lock } from '@/lib/access';
 import { useTheme } from '@/lib/theme';
 import { useLandscape } from '@/store/landscape';
 import { useViewer, useViewerStore } from '@/store/viewer';
-import { dataMode, supabaseConfigured } from '@/lib/datasource';
+import { dataMode, standalone, supabaseConfigured } from '@/lib/datasource';
 import { cx } from '@/components/ui';
 
 const WORLD = { to: '/world', label: 'Port World', icon: Ship };
@@ -50,8 +50,8 @@ export function AppShell() {
             </NavLink>
           ))}
         </nav>
-        <ViewAs />
-        <DataModeBadge />
+        {!standalone && <ViewAs />}
+        {!standalone && <DataModeBadge />}
         <ThemeToggle />
         {/* Port World sits on the right, beside Sign out */}
         <NavLink

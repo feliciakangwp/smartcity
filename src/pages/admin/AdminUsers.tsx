@@ -8,6 +8,7 @@ import { Button, Chip, Empty } from '@/components/ui';
 import { Modal } from '@/components/ui/Modal';
 import { toast } from '@/components/ui/Toast';
 import { PageHead } from './AdminLayout';
+import { standalone } from '@/lib/datasource';
 
 const ROLE_HELP: Record<UserRole, string> = {
   Admin: 'Sees and manages everything, including the Admin pages.',
@@ -38,10 +39,10 @@ export default function AdminUsers() {
       >
         Add the people who use Port Nexus and choose their role. Put team mates in a system’s team from the system’s edit page (Project / Product Team).
       </PageHead>
-      <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+      {!standalone && <div className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
         <b>Roles are a preview in Demo Mode.</b> Everyone signs in with the one site password and the data stays in this browser, so “View as” in the header shows what
         each user would see; it does not stop anyone. Per-person sign-in that enforces roles comes with the shared Supabase database.
-      </div>
+      </div>}
       <div className="overflow-x-auto rounded-[10px] border border-ink-200 bg-surface">
         {users.length === 0 ? (
           <div className="p-4">

@@ -53,7 +53,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { error
           <p className="mt-2 text-sm text-ink-700">
             {load
               ? 'This page was opened before the latest update. Reload to get the new version.'
-              : 'Port Nexus could not open. Reload the page; if this keeps happening, reset the demo data in this browser.'}
+              : 'Port Nexus could not open. Reload the page; if this keeps happening, reset the data saved in this browser.'}
           </p>
           <p className="mt-2 break-words font-mono text-[11px] text-ink-500">{String((this.state.error as Error)?.message ?? this.state.error)}</p>
           <div className="mt-4 flex justify-center gap-2">
@@ -65,7 +65,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { error
                 type="button"
                 className="rounded-md border border-ink-200 px-4 py-2 text-sm font-semibold text-ink-700"
                 onClick={() => {
-                  if (!window.confirm('Reset the demo data saved in this browser? Your edits here will be lost.')) return;
+                  if (!window.confirm('Reset the data saved in this browser? Your edits here will be lost.')) return;
                   try {
                     localStorage.removeItem('port-nexus.demo.v1');
                     sessionStorage.removeItem('port-nexus.view-as');
@@ -75,7 +75,7 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, { error
                   window.location.reload();
                 }}
               >
-                Reset demo data
+                Reset saved data
               </button>
             )}
           </div>

@@ -16,4 +16,10 @@ export const supabase: SupabaseClient | null = supabaseConfigured ? createClient
  */
 export const dataMode: 'demo' | 'supabase' = 'demo';
 
+/**
+ * The single-file share build (npm run build:standalone): one index.html that opens from disk,
+ * with the starting data, no "View as" preview and no Demo Mode notices.
+ */
+export const standalone = import.meta.env.VITE_EDITION === 'standalone';
+
 export const DEMO_STORAGE_KEY = 'port-nexus.demo.v1';
